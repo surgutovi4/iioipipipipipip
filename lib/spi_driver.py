@@ -39,6 +39,20 @@ def float_to_byte(value: float) -> int:
         return NEUTRAL
 
 
+def servo_to_byte(value) -> int:
+    if value is None:
+        return 0
+    try:
+        val = float(value)
+        val = _clamp(val)
+        # Строгое отображение в диапазон 1..253 (нейтраль 127 для 0.0),
+        # где 1 = 0°, 127 = 90°, 253 = 180°
+        b = int(round((val + 1.0) * 126.0)) + 1
+        return max(1, min(253, b))
+    except (ValueError, TypeError):
+        return 0
+
+
 class SPIDriver:
     def __init__(self, bus: int = SPI_BUS, device: int = SPI_DEVICE):
         self._spi = None
@@ -56,18 +70,18 @@ class SPIDriver:
         else:
             print("[SPIDriver] [!] Модуль 'spidev' не установлен. Работа в режиме эмуляции.")
 
-    def send(self, motors: list[float] = None, servos: list[float] = None) -> list[int]:
+    def send(self, motors: list[float] = None, servos: list = None) -> list[int]:
         motors_in = motors if isinstance(motors, (list, tuple)) else []
         servos_in = servos if isinstance(servos, (list, tuple)) else []
 
         motor_bytes = [float_to_byte(v) for v in motors_in[:MOTOR_COUNT]]
-        servo_bytes = [float_to_byte(v) for v in servos_in[:SERVO_COUNT]]
+        servo_bytes = [servo_to_byte(v) for v in servos_in[:SERVO_COUNT]]
 
         while len(motor_bytes) < MOTOR_COUNT:
             motor_bytes.append(NEUTRAL)
 
         while len(servo_bytes) < SERVO_COUNT:
-            servo_bytes.append(NEUTRAL)
+            servo_bytes.append(0)
 
         packet = [START_BYTE] + motor_bytes + servo_bytes + [STOP_BYTE]
 
@@ -80,7 +94,7 @@ class SPIDriver:
         return packet
 
     def stop(self) -> None:
-        self.send(motors=[0.0] * MOTOR_COUNT, servos=[0.0] * SERVO_COUNT)
+        self.send(motors=[0.0] * MOTOR_COUNT, servos=None)
 
     def close(self) -> None:
         self.stop()

@@ -25,7 +25,7 @@ class Robot:
     def __init__(self, init_pinpoint: bool = True, init_gamepads: bool = True):
         self.driver = SPIDriver()
         self._motors = [0.0] * MOTOR_COUNT
-        self._servos = [0.0] * SERVO_COUNT
+        self._servos = [None] * SERVO_COUNT
 
         self.pinpoint = Pinpoint() if init_pinpoint else None
         self.gamepads = GamepadsManager() if init_gamepads else None
@@ -208,8 +208,6 @@ class Robot:
     def stop_all(self) -> None:
         for i in range(MOTOR_COUNT):
             self._motors[i] = 0.0
-        for i in range(SERVO_COUNT):
-            self._servos[i] = 0.0
         self._send()
 
     def close(self) -> None:

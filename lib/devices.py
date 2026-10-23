@@ -12,7 +12,8 @@ class ServoDevice:
         self._robot._send()
 
     def get(self) -> float:
-        return self._robot._servos[self.index]
+        val = self._robot._servos[self.index]
+        return 0.0 if val is None else val
 
     def toggle(self, pos_a: float = -1.0, pos_b: float = 1.0) -> float:
         current = self.get()
