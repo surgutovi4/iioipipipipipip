@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FTC Dashboard — PedroLib Studio</title>
+  <style>
+    :root {
+      --bg-root: #0f1013;
+      --bg-panel: #16181d;
+      --bg-card: #1d2026;
+      --bg-card-hover: #232730;
+      --bg-input: #121317;
+      --border: #282c35;
+      --border-focus: #2563eb;
+      --border-light: #343945;
+      
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-muted: rgba(37, 99, 235, 0.12);
+      
+      --rev-orange: #ea580c;
+      --rev-orange-muted: rgba(234, 88, 12, 0.12);
+      
+      --green: #10b981;
+      --green-muted: rgba(16, 185, 129, 0.12);
+      
+      --red: #ef4444;
+      --red-muted: rgba(239, 68, 68, 0.12);
+      
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-subtle: #6b7280;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+    }
+
+    body {
+      background-color: var(--bg-root);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* =========================================================================
+       1. TOP NAVIGATION / HEADER
+       ========================================================================= */
+    .top-nav {
+      height: 48px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+      z-index: 50;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--accent-muted);
+      color: #60a5fa;
+      border: 1px solid rgba(96, 165, 250, 0.2);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .status-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .metric-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .metric-chip strong {
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       2. THREE-COLUMN LAYOUT
+       ========================================================================= */
+    .app-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr 420px;
+      height: calc(100vh - 48px);
+      overflow: hidden;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .panel-left {
+      border-right: 1px solid var(--border);
+    }
+
+    .panel-center {
+      background: #0b0c0e;
+      position: relative;
+    }
+
+    .panel-right {
+      border-left: 1px solid var(--border);
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       3. BUTTONS & INPUT CONTROLS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text);
+      transition: background 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #4b5260;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-sm {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+      border-color: #059669;
+    }
+
+    .btn-danger {
+      background: transparent;
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #f87171;
+    }
+
+    .btn-danger:hover {
+      background: var(--red-muted);
+      border-color: var(--red);
+    }
+
+    .form-input, .form-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      outline: none;
+      transition: border-color 0.12s ease;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--border-focus);
+    }
+
+    .form-select-sm {
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .form-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       4. LEFT COLUMN: WAYPOINTS LIST
+       ========================================================================= */
+    .waypoints-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .waypoint-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .waypoint-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-light);
+    }
+
+    .waypoint-card.active {
+      border-color: var(--accent);
+      background: #1e2430;
+    }
+
+    .wp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wp-title-area {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wp-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .wp-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .wp-coords {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+    }
+
+    .coord-field {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 3px 5px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .coord-field label {
+      font-size: 8.5px;
+      font-family: var(--font-mono);
+      color: var(--text-subtle);
+      font-weight: 600;
+      margin-bottom: 1px;
+    }
+
+    .coord-field input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      outline: none;
+      width: 100%;
+    }
+
+    /* Action Accordion */
+    .wp-action-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .wp-action-toggle label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .wp-action-box {
+      margin-top: 4px;
+      padding: 6px;
+      background: #14171d;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* =========================================================================
+       5. CENTER COLUMN: FIELD VIEW & CONTROLS
+       ========================================================================= */
+    .viewport-header {
+      padding: 8px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .viewport-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .control-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .canvas-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    canvas {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #15171c;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      cursor: crosshair;
+    }
+
+    .sim-banner {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f232b;
+      border: 1px solid var(--rev-orange);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--rev-orange);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .sim-banner-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--rev-orange);
+    }
+
+    .playback-bar {
+      height: 48px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .playback-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .slider-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-label {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    .slider-value {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text);
+      min-width: 38px;
+    }
+
+    .boundary-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: #f87171;
+      background: var(--red-muted);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      padding: 2px 6px;
+      border-radius: 3px;
+      display: none;
+    }
+
+    /* =========================================================================
+       6. RIGHT COLUMN: TABS (CODE, CALIBRATION, CONFIG, TELEMETRY)
+       ========================================================================= */
+    .tabs-nav {
+      display: flex;
+      background: #131418;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      border-bottom-color: var(--accent);
+      background: var(--bg-panel);
+    }
+
+    .tab-pane {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* Code View Tab */
+    .code-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .code-toolbar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .code-editor {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      color: #93c5fd;
+      overflow-y: auto;
+      white-space: pre;
+    }
+
+    .code-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Card Box for Calibration & Settings */
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-box-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .calc-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .calc-result {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .helper-text {
+      font-size: 10px;
+      color: var(--text-subtle);
+      line-height: 1.35;
+    }
+
+    /* Telemetry Table */
+    .telemetry-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .telemetry-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .telemetry-table td {
+      padding: 6px 0;
+      color: var(--text-muted);
+    }
+
+    .telemetry-table td.val {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b303a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3e4452;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 24 24">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+        <div class="brand-title">
+          <span>FTC Dashboard</span>
+          <span class="brand-tag">PedroLib 2.0</span>
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="status-indicator"></span>
+        <span id="navOriginLabel">Origin: (0, 0) mm · 0°</span>
+      </div>
+    </div>
+
+    <div class="nav-center">
+      <div class="metric-chip">
+        <span>Trajectory Length:</span>
+        <strong id="pathLengthText">0 mm</strong>
+      </div>
+      <div class="metric-chip">
+        <span>Est. Duration:</span>
+        <strong id="pathTimeText">0.0 s</strong>
+      </div>
+      <div class="boundary-badge" id="wallCollisionAlert">Boundary Warning</div>
+    </div>
+
+    <div class="nav-right">
+      <button class="btn btn-sm" id="btnReversePath" title="Reverse Path Direction">Reverse</button>
+      <button class="btn btn-sm btn-danger" id="btnClearPath" title="Reset Path to Initial Start">Clear</button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN 3-COLUMN APP LAYOUT
+       ========================================================================= -->
+  <div class="app-layout">
+
+    <!-- -----------------------------------------------------------------------
+         COLUMN 1: WAYPOINTS & ACTIONS
+         ----------------------------------------------------------------------- -->
+    <aside class="panel panel-left">
+      <div class="panel-header">
+        <div class="panel-title">Waypoints</div>
+        <button class="btn btn-sm btn-primary" id="btnAddPoint">+ Add Point</button>
+      </div>
+
+      <div class="waypoints-scroll" id="pointsList">
+        <!-- Rendered dynamically by updateUI() -->
+      </div>
+    </aside>
+
+    <!-- -----------------------------------------------------------------------
+         COLUMN 2: FIELD VIEWPORT & SIMULATION
+         ----------------------------------------------------------------------- -->
+    <main class="panel panel-center">
+      <div class="viewport-header">
+        <div class="panel-title">Field View (3600 × 3600 mm)</div>
+        <div class="viewport-controls">
+          <div style="display: flex; align-items: center; gap: 5px;">
+            <label class="control-label">Origin:</label>
+            <select id="originModeSelect" class="form-select form-select-sm">
+              <option value="robot_relative" selected>Robot Start (0, 0)</option>
+              <option value="field_center">Field Center (0, 0)</option>
+            </select>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 5px;">
+            <label class="control-label">Spline:</label>
+            <select id="splineMode" class="form-select form-select-sm">
+              <option value="through" selected>Through-Bézier</option>
+              <option value="catmull">Catmull-Rom</option>
+              <option value="linear">Linear</option>
+            </select>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 5px;">
+            <label class="control-label">Heading:</label>
+            <select id="headingInterpolation" class="form-select form-select-sm">
+              <option value="waypoints" selected>Waypoints</option>
+              <option value="tangent">Tangent</option>
+              <option value="reverse_tangent">Rev. Tangent</option>
+              <option value="constant">Constant</option>
+              <option value="linear">Linear</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-container" id="canvasContainer">
+        <div class="sim-banner" id="simActionBanner">
+          <span class="sim-banner-dot"></span>
+          <span id="simActionText">Action executing...</span>
+        </div>
+        <canvas id="fieldCanvas" width="680" height="680"></canvas>
+      </div>
+
+      <div class="playback-bar">
+        <div class="playback-buttons">
+          <button class="btn btn-primary btn-sm" id="btnPlay" style="min-width: 58px;">Play</button>
+          <button class="btn btn-sm" id="btnResetSim">Reset</button>
+        </div>
+        <div class="slider-wrapper">
+          <span class="slider-label">Progress:</span>
+          <input type="range" id="simSlider" min="0" max="1000" value="0">
+          <span class="slider-value" id="simTimeLabel">0.00</span>
+        </div>
+        <div class="status-badge" style="background: transparent; border: none;">
+          <span style="color: var(--text-muted);">Vel:</span>
+          <strong id="liveVelocityBadge" style="color: var(--text); margin-left: 4px;">0 mm/s</strong>
+        </div>
+      </div>
+    </main>
+
+    <!-- -----------------------------------------------------------------------
+         COLUMN 3: TABBED PANELS (CODE, ODOMETRY, SETTINGS, TELEMETRY)
+         ----------------------------------------------------------------------- -->
+    <aside class="panel panel-right">
+      <nav class="tabs-nav">
+        <button class="tab-btn active" data-tab="tab-code">Code</button>
+        <button class="tab-btn" data-tab="tab-odom">Odometry</button>
+        <button class="tab-btn" data-tab="tab-config">Settings</button>
+        <button class="tab-btn" data-tab="tab-telemetry">Telemetry</button>
+      </nav>
+
+      <!-- TAB 1: CODE GENERATOR -->
+      <div class="tab-pane active" id="tab-code">
+        <div class="code-container">
+          <div class="code-toolbar">
+            <input type="text" id="progFilename" value="auto_pedro_generated.py" class="form-input" style="flex: 1;" placeholder="filename.py">
+            <button class="btn btn-success btn-sm" id="btnSaveToPrograms">Save to programs/</button>
+          </div>
+
+          <pre class="code-editor" id="codeView"># Generating program...</pre>
+
+          <div class="code-actions-grid">
+            <button class="btn btn-primary btn-sm" id="btnCopyCode">Copy Code</button>
+            <button class="btn btn-sm" id="btnDownloadPy">Download .py</button>
+            <button class="btn btn-sm" id="btnExportJson">Export JSON</button>
+            <button class="btn btn-sm" id="btnImportJson">Import JSON</button>
+            <input type="file" id="jsonFileInput" accept=".json" style="display: none;">
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ODOMETRY CALIBRATION -->
+      <div class="tab-pane" id="tab-odom">
+        <div class="card-box">
+          <div class="card-box-header">
+            <span>Pinpoint Odometry Ticks</span>
+            <span style="font-size: 10px; color: var(--green);">SPI Slave</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Calibration Preset</label>
+            <select id="odomPresetSelect" class="form-select">
+              <option value="gobilda" selected>GoBilda 4-Bar Pod (13.2629 ticks/mm)</option>
+              <option value="opt600">Optical 600 PPR / D=48 mm (15.9155 ticks/mm)</option>
+              <option value="rev_through">REV Through-Bore / D=35 mm (74.5050 ticks/mm)</option>
+              <option value="custom">Custom Dimensions</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Wheel Diameter (mm)</label>
+              <input type="number" id="calcWheelDia" value="48.0" min="10" max="150" step="0.5" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Encoder PPR</label>
+              <input type="number" id="calcPpr" value="600" min="100" max="16384" step="50" class="form-input">
+            </div>
+          </div>
+
+          <div class="calc-box">
+            <span style="color: var(--text-muted);">Formula: (4×PPR) / (π×D)</span>
+            <span class="calc-result" id="calcResultLabel">15.9155 ticks/mm</span>
+          </div>
+
+          <button class="btn btn-primary btn-sm" id="btnApplyCalc" style="width: 100%; justify-content: center;">
+            Apply to Forward & Strafe
+          </button>
+
+          <div class="form-row" style="margin-top: 4px;">
+            <div class="form-group">
+              <label class="form-label">Forward (ticks/mm)</label>
+              <input type="number" id="ticksFwdInput" value="13.2629" min="0.1" max="1000" step="0.0001" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Strafe (ticks/mm)</label>
+              <input type="number" id="ticksStrInput" value="13.2629" min="0.1" max="1000" step="0.0001" class="form-input">
+            </div>
+          </div>
+
+          <div class="helper-text">
+            These calibration factors are written directly to <code>robot.pinpoint.set_ticks_per_mm(forward, strafe)</code> in your generated autonomous file.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ROBOT CONFIGURATION & DYNAMICS -->
+      <div class="tab-pane" id="tab-config">
+        <div class="card-box">
+          <div class="card-box-header">Robot Geometry</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Width W (mm)</label>
+              <input type="number" id="robotWidthInput" value="420" min="200" max="600" step="10" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Length L (mm)</label>
+              <input type="number" id="robotLengthInput" value="420" min="200" max="600" step="10" class="form-input">
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">Foresight Dynamics (PedroLib)</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Mass (kg)</label>
+              <input type="number" id="robotMassInput" value="12.5" min="5.0" max="30.0" step="0.5" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max Velocity (mm/s)</label>
+              <input type="number" id="robotMaxVelInput" value="1200" min="300" max="3000" step="100" class="form-input">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Max Accel (mm/s²)</label>
+              <input type="number" id="robotMaxAccInput" value="2000" min="500" max="5000" step="100" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Brake Aggression</label>
+              <input type="number" id="robotBrakeAggrInput" value="1.0" min="0.5" max="2.0" step="0.1" class="form-input">
+            </div>
+          </div>
+          <div class="helper-text">
+            Robot mass dynamically scales the natural deceleration curve in the Foresight path follower.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: TELEMETRY -->
+      <div class="tab-pane" id="tab-telemetry">
+        <div class="card-box">
+          <div class="card-box-header">Simulator Kinematics</div>
+          <table class="telemetry-table">
+            <tbody>
+              <tr>
+                <td>Position (X, Y)</td>
+                <td class="val" id="telCoords">0.0, 0.0 mm</td>
+              </tr>
+              <tr>
+                <td>Heading</td>
+                <td class="val" id="telAngle">0.0°</td>
+              </tr>
+              <tr>
+                <td>Profile Velocity</td>
+                <td class="val" id="telVelocity">0 mm/s</td>
+              </tr>
+              <tr>
+                <td>Active Segment</td>
+                <td class="val" id="telStage">Segment 1</td>
+              </tr>
+              <tr>
+                <td>Simulation Progress</td>
+                <td class="val" id="telProgress">0.0%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT LOGIC
+       ========================================================================= -->
+  <script>
+    // 1. STATE & CONSTANTS
+    const FIELD_SIZE_MM = 3600.0;
+    const CANVAS_PX = 680;
+    const scale = CANVAS_PX / FIELD_SIZE_MM;
+
+    let originMode = 'robot_relative'; // 'robot_relative' | 'field_center'
+
+    let robotWidthMM = 420.0;
+    let robotLengthMM = 420.0;
+    let robotMassKg = 12.5;
+    let maxVelocityMMps = 1200.0;
+    let maxAccelerationMMps2 = 2000.0;
+    let brakeAggression = 1.0;
+
+    // Default waypoints: Robot starts at (0, 0, 0°)
+    let waypoints = [
+      {
+        x: 0, y: 0, heading: 0,
+        action: { enabled: false, stopSec: 0.0, servoEnabled: false, servoPort: 0, servoAngle: 90, motorEnabled: false, motorPort: 0, motorPower: 0, note: "Start (0, 0, 0°)" }
+      },
+      {
+        x: 450, y: 550, heading: 45,
+        action: { enabled: true, stopSec: 0.8, servoEnabled: true, servoPort: 0, servoAngle: 180, motorEnabled: true, motorPort: 0, motorPower: 1.0, note: "Sample Pickup" }
+      },
+      {
+        x: 900, y: 1100, heading: 90,
+        action: { enabled: true, stopSec: 1.0, servoEnabled: true, servoPort: 1, servoAngle: 120, motorEnabled: true, motorPort: 0, motorPower: 0.0, note: "Basket Score" }
+      }
+    ];
+
+    let selectedIndex = 0;
+    let draggingPoint = -1;
+    let draggingHeading = false;
+
+    let isPlaying = false;
+    let simProgress = 0.0;
+    let lastTime = 0;
+    let actionWaitRemaining = 0;
+
+    const canvas = document.getElementById('fieldCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // 2. COORDINATE TRANSFORMATIONS
+    function clampPointToField(x, y) {
+      const marginX = robotWidthMM / 2.0;
+      const marginY = robotLengthMM / 2.0;
+      const minX = -FIELD_SIZE_MM / 2.0 + marginX;
+      const maxX =  FIELD_SIZE_MM / 2.0 - marginX;
+      const minY = -FIELD_SIZE_MM / 2.0 + marginY;
+      const maxY =  FIELD_SIZE_MM / 2.0 - marginY;
+
+      return {
+        x: Math.round(Math.max(minX, Math.min(maxX, x))),
+        y: Math.round(Math.max(minY, Math.min(maxY, y)))
+      };
+    }
+
+    function checkRobotOutOfBounds(x, y, headingDeg) {
+      const halfW = robotWidthMM / 2.0;
+      const halfL = robotLengthMM / 2.0;
+      const rad = headingDeg * Math.PI / 180.0;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      const corners = [
+        { dx:  halfL, dy:  halfW },
+        { dx:  halfL, dy: -halfW },
+        { dx: -halfL, dy:  halfW },
+        { dx: -halfL, dy: -halfW }
+      ];
+
+      const limit = FIELD_SIZE_MM / 2.0;
+      for (const c of corners) {
+        const cx = x + (c.dx * cos - c.dy * sin);
+        const cy = y + (c.dx * sin + c.dy * cos);
+        if (Math.abs(cx) >= limit - 5 || Math.abs(cy) >= limit - 5) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function mmToCanvas(x, y) {
+      return {
+        x: CANVAS_PX / 2 + x * scale,
+        y: CANVAS_PX / 2 - y * scale
+      };
+    }
+
+    function canvasToMm(cx, cy) {
+      return {
+        x: (cx - CANVAS_PX / 2) / scale,
+        y: -(cy - CANVAS_PX / 2) / scale
+      };
+    }
+
+    // 3. CURVE MATH (THROUGH-BÉZIER & CATMULL-ROM)
+    function binomial(n, k) {
+      if (k < 0 || k > n) return 0;
+      if (k === 0 || k === n) return 1;
+      let c = 1;
+      for (let i = 1; i <= k; i++) c = (c * (n - (k - i))) / i;
+      return c;
+    }
+
+    function solveThroughBezier(pts) {
+      const n = pts.length;
+      if (n <= 2) return pts;
+
+      const tValues = [];
+      for (let i = 0; i < n; i++) tValues.push(i / (n - 1));
+
+      const B = [];
+      for (let j = 0; j < n; j++) {
+        const row = [];
+        const t = tValues[j];
+        for (let i = 0; i < n; i++) {
+          const bVal = binomial(n - 1, i) * Math.pow(t, i) * Math.pow(1.0 - t, (n - 1) - i);
+          row.push(bVal);
+        }
+        B.push(row);
+      }
+
+      const aug = [];
+      for (let i = 0; i < n; i++) aug.push([...B[i], pts[i].x, pts[i].y]);
+
+      for (let col = 0; col < n; col++) {
+        let pivotRow = col;
+        let maxVal = Math.abs(aug[col][col]);
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(aug[r][col]) > maxVal) {
+            maxVal = Math.abs(aug[r][col]);
+            pivotRow = r;
+          }
+        }
+
+        if (maxVal < 1e-12) return pts;
+
+        if (pivotRow !== col) {
+          const temp = aug[col];
+          aug[col] = aug[pivotRow];
+          aug[pivotRow] = temp;
+        }
+
+        const pivot = aug[col][col];
+        for (let c = col; c < n + 2; c++) aug[col][c] /= pivot;
+
+        for (let r = 0; r < n; r++) {
+          if (r !== col) {
+            const factor = aug[r][col];
+            for (let c = col; c < n + 2; c++) aug[r][c] -= factor * aug[col][c];
+          }
+        }
+      }
+
+      const ctrlPts = [];
+      for (let i = 0; i < n; i++) ctrlPts.push({ x: aug[i][n], y: aug[i][n + 1] });
+      return ctrlPts;
+    }
+
+    function evalBezier(ctrlPts, t) {
+      let temp = ctrlPts.map(p => ({ x: p.x, y: p.y }));
+      const n = temp.length;
+      for (let r = 1; r < n; r++) {
+        for (let i = 0; i < n - r; i++) {
+          temp[i] = {
+            x: (1.0 - t) * temp[i].x + t * temp[i + 1].x,
+            y: (1.0 - t) * temp[i].y + t * temp[i + 1].y
+          };
+        }
+      }
+      return temp[0];
+    }
+
+    function evalCatmullRom(pts, t) {
+      if (pts.length < 2) return pts[0];
+      const pCount = pts.length;
+      const totalSegments = pCount - 1;
+      const scaledT = t * totalSegments;
+      const segIndex = Math.min(Math.floor(scaledT), totalSegments - 1);
+      const localT = scaledT - segIndex;
+
+      const p0 = pts[Math.max(0, segIndex - 1)];
+      const p1 = pts[segIndex];
+      const p2 = pts[Math.min(pCount - 1, segIndex + 1)];
+      const p3 = pts[Math.min(pCount - 1, segIndex + 2)];
+
+      const t2 = localT * localT;
+      const t3 = t2 * localT;
+
+      const x = 0.5 * (
+        (2 * p1.x) +
+        (-p0.x + p2.x) * localT +
+        (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+        (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
+      );
+      const y = 0.5 * (
+        (2 * p1.y) +
+        (-p0.y + p2.y) * localT +
+        (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+        (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
+      );
+      return { x, y };
+    }
+
+    function getPathPoint(t) {
+      const mode = document.getElementById('splineMode').value;
+      if (waypoints.length < 2) return waypoints[0];
+
+      if (mode === 'linear') {
+        const totalSegs = waypoints.length - 1;
+        const seg = Math.min(Math.floor(t * totalSegs), totalSegs - 1);
+        const lt = (t * totalSegs) - seg;
+        return {
+          x: waypoints[seg].x + (waypoints[seg + 1].x - waypoints[seg].x) * lt,
+          y: waypoints[seg].y + (waypoints[seg + 1].y - waypoints[seg].y) * lt
+        };
+      } else if (mode === 'catmull') {
+        return evalCatmullRom(waypoints, t);
+      } else {
+        const ctrlPts = solveThroughBezier(waypoints);
+        return evalBezier(ctrlPts, t);
+      }
+    }
+
+    function getPathHeading(t) {
+      const mode = document.getElementById('headingInterpolation').value;
+      if (waypoints.length < 2) return waypoints[0] ? waypoints[0].heading : 0;
+
+      if (mode === 'constant') {
+        return waypoints[0].heading;
+      } else if (mode === 'tangent' || mode === 'reverse_tangent') {
+        const t1 = Math.max(0.0, t - 0.008);
+        const t2 = Math.min(1.0, t + 0.008);
+        const p1 = getPathPoint(t1);
+        const p2 = getPathPoint(t2);
+        let ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180.0 / Math.PI;
+        if (mode === 'reverse_tangent') ang += 180.0;
+        return (ang + 360.0) % 360.0;
+      } else if (mode === 'linear') {
+        const startH = waypoints[0].heading;
+        const endH = waypoints[waypoints.length - 1].heading;
+        let diff = (endH - startH + 180.0) % 360.0 - 180.0;
+        return (startH + diff * t + 360.0) % 360.0;
+      } else {
+        // Waypoints interpolation
+        const nSegs = waypoints.length - 1;
+        const scaled = Math.max(0.0, Math.min(1.0, t)) * nSegs;
+        const idx = Math.min(Math.floor(scaled), nSegs - 1);
+        const alpha = scaled - idx;
+        const h1 = waypoints[idx].heading;
+        const h2 = waypoints[idx + 1].heading;
+        let diff = (h2 - h1 + 180.0) % 360.0 - 180.0;
+        return (h1 + diff * alpha + 360.0) % 360.0;
+      }
+    }
+
+    function computeTrajectoryLength() {
+      let total = 0;
+      let prev = getPathPoint(0.0);
+      const steps = 160;
+      for (let i = 1; i <= steps; i++) {
+        const cur = getPathPoint(i / steps);
+        total += Math.hypot(cur.x - prev.x, cur.y - prev.y);
+        prev = cur;
+      }
+      return Math.round(total);
+    }
+
+    // 4. CLEAN FIELD & ROBOT RENDERING (FTC DASHBOARD INDUSTRIAL STYLE)
+    function drawDetailedRobot(cx, cy, headingDeg) {
+      const wPx = robotWidthMM * scale;
+      const lPx = robotLengthMM * scale;
+      const rad = -headingDeg * Math.PI / 180.0;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rad);
+
+      // Chassis body
+      ctx.fillStyle = '#1c1f26';
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.roundRect(-lPx / 2, -wPx / 2, lPx, wPx, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner structural frame
+      ctx.strokeStyle = '#2b313d';
+      ctx.lineWidth = 1.0;
+      ctx.strokeRect(-lPx / 4, -wPx / 4, lPx / 2, wPx / 2);
+
+      // 4 Mecanum wheels
+      const wheelW = lPx * 0.28;
+      const wheelH = wPx * 0.18;
+      const wheelPositions = [
+        { x:  lPx * 0.35, y: -wPx * 0.45, dir:  1 },
+        { x:  lPx * 0.35, y:  wPx * 0.45, dir: -1 },
+        { x: -lPx * 0.35, y: -wPx * 0.45, dir: -1 },
+        { x: -lPx * 0.35, y:  wPx * 0.45, dir:  1 },
+      ];
+
+      wheelPositions.forEach(wp => {
+        ctx.fillStyle = '#121418';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
+
+        ctx.beginPath();
+        ctx.roundRect(wp.x - wheelW / 2, wp.y - wheelH / 2, wheelW, wheelH, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.0;
+        const numRollers = 3;
+        const rStep = wheelW / (numRollers + 1);
+        for (let r = 1; r <= numRollers; r++) {
+          const rx = (wp.x - wheelW / 2) + r * rStep;
+          ctx.beginPath();
+          ctx.moveTo(rx - 2 * wp.dir, wp.y - wheelH / 2 + 1);
+          ctx.lineTo(rx + 2 * wp.dir, wp.y + wheelH / 2 - 1);
+          ctx.stroke();
+        }
+      });
+
+      // Front intake bar
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.roundRect(lPx / 2 - 4, -wPx * 0.3, 4, wPx * 0.6, 2);
+      ctx.fill();
+
+      // Pinpoint odometry sensor dot
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Front orientation line
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(lPx / 2 + 16, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.moveTo(lPx / 2 + 22, 0);
+      ctx.lineTo(lPx / 2 + 13, -4);
+      ctx.lineTo(lPx / 2 + 13, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, CANVAS_PX, CANVAS_PX);
+
+      // FTC foam mat grid (6x6 tiles)
+      const numTiles = 6;
+      const tilePx = CANVAS_PX / numTiles;
+      for (let r = 0; r < numTiles; r++) {
+        for (let c = 0; c < numTiles; c++) {
+          ctx.fillStyle = ((r + c) % 2 === 0) ? '#16181d' : '#14161a';
+          ctx.fillRect(c * tilePx, r * tilePx, tilePx, tilePx);
+          ctx.strokeStyle = '#1f2229';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(c * tilePx, r * tilePx, tilePx, tilePx);
+        }
+      }
+
+      // Coordinate axes
+      const center = mmToCanvas(0, 0);
+      ctx.strokeStyle = '#2c313c';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(0, center.y);
+      ctx.lineTo(CANVAS_PX, center.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(center.x, 0);
+      ctx.lineTo(center.x, CANVAS_PX);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Axis labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px monospace';
+      ctx.fillText('+X (Fwd)', CANVAS_PX - 55, center.y - 5);
+      ctx.fillText('+Y (Left)', center.x + 6, 14);
+      ctx.fillStyle = '#10b981';
+      ctx.fillText('(0, 0)', center.x + 6, center.y + 14);
+
+      // Permitted boundary for robot center
+      const marginPxX = (robotWidthMM / 2.0) * scale;
+      const marginPxY = (robotLengthMM / 2.0) * scale;
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.25)';
+      ctx.lineWidth = 1.0;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(marginPxX, marginPxY, CANVAS_PX - 2 * marginPxX, CANVAS_PX - 2 * marginPxY);
+      ctx.setLineDash([]);
+
+      // Trajectory curve
+      if (waypoints.length >= 2) {
+        ctx.beginPath();
+        const startP = mmToCanvas(waypoints[0].x, waypoints[0].y);
+        ctx.moveTo(startP.x, startP.y);
+
+        const steps = 180;
+        for (let i = 1; i <= steps; i++) {
+          const pt = getPathPoint(i / steps);
+          const cp = mmToCanvas(pt.x, pt.y);
+          ctx.lineTo(cp.x, cp.y);
+        }
+
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.15)';
+        ctx.lineWidth = 7.0;
+        ctx.stroke();
+      }
+
+      // Waypoints
+      waypoints.forEach((pt, idx) => {
+        const cp = mmToCanvas(pt.x, pt.y);
+        const isSelected = (idx === selectedIndex);
+
+        // Heading arrow
+        const rad = pt.heading * Math.PI / 180.0;
+        const arrowLen = 32;
+        const headX = cp.x + Math.cos(rad) * arrowLen;
+        const headY = cp.y - Math.sin(rad) * arrowLen;
+
+        ctx.strokeStyle = isSelected ? '#ea580c' : '#475569';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(cp.x, cp.y);
+        ctx.lineTo(headX, headY);
+        ctx.stroke();
+
+        // Rotation handle dot
+        ctx.fillStyle = isSelected ? '#ea580c' : '#64748b';
+        ctx.beginPath();
+        ctx.arc(headX, headY, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Selected halo
+        if (isSelected) {
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath();
+          ctx.arc(cp.x, cp.y, 14, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Point circle
+        const isStart = (idx === 0);
+        const isEnd = (idx === waypoints.length - 1);
+        ctx.fillStyle = isStart ? '#10b981' : (isEnd ? '#ef4444' : '#2563eb');
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = '#f3f4f6';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(`P${idx}`, cp.x + 11, cp.y + 4);
+      });
+
+      // Animated Robot simulation
+      if (waypoints.length >= 2) {
+        const curPt = getPathPoint(simProgress);
+        const curHeading = getPathHeading(simProgress);
+        const rCanvas = mmToCanvas(curPt.x, curPt.y);
+
+        drawDetailedRobot(rCanvas.x, rCanvas.y, curHeading);
+
+        const collision = checkRobotOutOfBounds(curPt.x, curPt.y, curHeading);
+        document.getElementById('wallCollisionAlert').style.display = collision ? 'inline-block' : 'none';
+
+        document.getElementById('telCoords').innerText = `${curPt.x.toFixed(1)}, ${curPt.y.toFixed(1)} mm`;
+        document.getElementById('telAngle').innerText = `${curHeading.toFixed(1)}°`;
+        document.getElementById('telVelocity').innerText = `${maxVelocityMMps} mm/s`;
+        document.getElementById('liveVelocityBadge').innerText = `${maxVelocityMMps} mm/s`;
+
+        const nSegs = waypoints.length - 1;
+        const curSeg = Math.min(Math.floor(simProgress * nSegs) + 1, nSegs);
+        document.getElementById('telStage').innerText = `Segment ${curSeg} of ${nSegs}`;
+        document.getElementById('telProgress').innerText = `${(simProgress * 100).toFixed(1)}%`;
+      }
+    }
+
+    // 5. WAYPOINT LIST UI
+    function updateUI() {
+      const container = document.getElementById('pointsList');
+      container.innerHTML = '';
+
+      waypoints.forEach((pt, idx) => {
+        if (!pt.action) {
+          pt.action = { enabled: false, stopSec: 0.0, servoEnabled: false, servoPort: 0, servoAngle: 90, motorEnabled: false, motorPort: 0, motorPower: 0, note: "" };
+        }
+
+        const card = document.createElement('div');
+        card.className = `waypoint-card ${idx === selectedIndex ? 'active' : ''}`;
+
+        const isStart = (idx === 0);
+        const isEnd = (idx === waypoints.length - 1);
+        const tagText = isStart ? 'Start' : (isEnd ? 'Finish' : `P${idx}`);
+
+        card.innerHTML = `
+          <div class="wp-header">
+            <div class="wp-title-area">
+              <span class="wp-badge" style="color: ${isStart ? 'var(--green)' : (isEnd ? 'var(--red)' : 'var(--accent)')};">
+                ${tagText}
+              </span>
+              <span class="wp-name">Point ${idx}</span>
+              ${pt.action.enabled ? '<span style="font-size: 9px; padding: 1px 4px; border-radius: 2px; background: var(--rev-orange-muted); color: var(--rev-orange); font-weight: 600;">Action</span>' : ''}
+            </div>
+            ${waypoints.length > 2 && idx > 0 ? `<button class="btn btn-danger btn-sm" style="padding: 1px 5px; font-size: 10px;" onclick="deletePoint(${idx}); event.stopPropagation();">×</button>` : ''}
+          </div>
+
+          <div class="wp-coords">
+            <div class="coord-field">
+              <label>X (mm)</label>
+              <input type="number" value="${pt.x}" onchange="setPointVal(${idx}, 'x', this.value)">
+            </div>
+            <div class="coord-field">
+              <label>Y (mm)</label>
+              <input type="number" value="${pt.y}" onchange="setPointVal(${idx}, 'y', this.value)">
+            </div>
+            <div class="coord-field">
+              <label>Heading (°)</label>
+              <input type="number" value="${pt.heading}" onchange="setPointVal(${idx}, 'heading', this.value)">
+            </div>
+          </div>
+
+          <div class="wp-action-toggle">
+            <label onclick="toggleAction(${idx}); event.stopPropagation();">
+              <input type="checkbox" ${pt.action.enabled ? 'checked' : ''} style="margin-right: 4px; accent-color: var(--accent);">
+              <span>Node Action</span>
+            </label>
+            ${pt.action.enabled ? `<span style="font-family: var(--font-mono); font-size: 10px;">${pt.action.stopSec}s</span>` : ''}
+          </div>
+
+          ${pt.action.enabled ? `
+            <div class="wp-action-box" onclick="event.stopPropagation();">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Mode</label>
+                  <select class="form-select form-select-sm" onchange="setActionVal(${idx}, 'mode', this.value)">
+                    <option value="stop" ${pt.action.stopSec > 0 ? 'selected' : ''}>Stop & Wait</option>
+                    <option value="fly" ${pt.action.stopSec === 0 ? 'selected' : ''}>Flythrough</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Wait (sec)</label>
+                  <input type="number" step="0.1" min="0" value="${pt.action.stopSec}" class="form-input form-input-sm" onchange="setActionVal(${idx}, 'stopSec', this.value)">
+                </div>
+              </div>
+              <div class="form-group" style="margin-top: 3px;">
+                <label class="form-label">Description Note</label>
+                <input type="text" placeholder="Pickup / Score / Intaking" value="${pt.action.note || ''}" class="form-input form-input-sm" onchange="setActionVal(${idx}, 'note', this.value)">
+              </div>
+              <div class="form-row" style="margin-top: 3px;">
+                <div class="form-group">
+                  <label class="form-label">Servo (Port, Angle°)</label>
+                  <div style="display: flex; gap: 4px;">
+                    <input type="number" min="0" max="11" style="width: 36px;" value="${pt.action.servoPort}" class="form-input form-input-sm" onchange="setActionVal(${idx}, 'servoPort', this.value)">
+                    <input type="number" min="0" max="180" style="flex: 1;" value="${pt.action.servoAngle}" class="form-input form-input-sm" onchange="setActionVal(${idx}, 'servoAngle', this.value)">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Motor (Port, Power)</label>
+                  <div style="display: flex; gap: 4px;">
+                    <input type="number" min="0" max="7" style="width: 36px;" value="${pt.action.motorPort}" class="form-input form-input-sm" onchange="setActionVal(${idx}, 'motorPort', this.value)">
+                    <input type="number" step="0.1" min="-1.0" max="1.0" style="flex: 1;" value="${pt.action.motorPower}" class="form-input form-input-sm" onchange="setActionVal(${idx}, 'motorPower', this.value)">
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        card.onclick = () => {
+          selectedIndex = idx;
+          updateUI();
+          render();
+        };
+
+        container.appendChild(card);
+      });
+
+      const totalLen = computeTrajectoryLength();
+      document.getElementById('pathLengthText').innerText = `${totalLen} mm`;
+      const estSec = (totalLen / maxVelocityMMps).toFixed(1);
+      document.getElementById('pathTimeText').innerText = `${estSec} s`;
+
+      generateFullAutonomousProgram();
+    }
+
+    // 6. CODE GENERATOR (COMPATIBLE WITH ETERNITY & PEDROLIB)
+    function generateFullAutonomousProgram() {
+      const mode = document.getElementById('splineMode').value;
+      const headingInterp = document.getElementById('headingInterpolation').value;
+      const ticksFwd = parseFloat(document.getElementById('ticksFwdInput') ? document.getElementById('ticksFwdInput').value : 13.2629) || 13.2629;
+      const ticksStr = parseFloat(document.getElementById('ticksStrInput') ? document.getElementById('ticksStrInput').value : 13.2629) || 13.2629;
+
+      let code = `# =====================================================================\n`;
+      code += `# FTC Autonomous Program (PedroLib + Eternity Control Hub)\n`;
+      code += `# Units: Millimeters (mm), Degrees (°), mm/s, mm/s²\n`;
+      code += `# Robot Starting Origin: (0.0, 0.0, 0.0°)\n`;
+      code += `# Generated by FTC Dashboard / PedroLib Studio\n`;
+      code += `# =====================================================================\n`;
+      code += `import sys\n`;
+      code += `import os\n`;
+      code += `import time\n\n`;
+      code += `_LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib')\n`;
+      code += `if _LIB not in sys.path:\n`;
+      code += `    sys.path.insert(0, _LIB)\n\n`;
+      code += `from eternity import run_opmode, Paths, Pose, Vector2D\n\n\n`;
+
+      // INIT
+      code += `def init(robot):\n`;
+      code += `    """Hardware initialization prior to match start."""\n`;
+      code += `    print("[Auto] Initializing hardware chassis and sensors...")\n\n`;
+      code += `    # 1. Setup Mecanum Chassis\n`;
+      code += `    robot.mecanum(\n`;
+      code += `        fl=0, fr=1, bl=2, br=3,\n`;
+      code += `        invert_fl=False, invert_fr=True,\n`;
+      code += `        invert_bl=False, invert_br=True\n`;
+      code += `    )\n\n`;
+      code += `    # 2. Configure Pinpoint Odometry (ticks/mm calibration & relative origin)\n`;
+      code += `    if robot.pinpoint:\n`;
+      code += `        robot.pinpoint.set_ticks_per_mm(forward=${ticksFwd.toFixed(4)}, strafe=${ticksStr.toFixed(4)})\n`;
+      code += `        robot.pinpoint.reset_pose(x=${waypoints[0].x}.0, y=${waypoints[0].y}.0, heading=${waypoints[0].heading}.0)\n\n`;
+      code += `    # 3. Dynamic constraints (${robotMassKg} kg robot mass)\n`;
+      code += `    follower = robot.follower\n`;
+      code += `    follower.config.max_velocity_constraint = ${maxVelocityMMps}.0\n`;
+      code += `    follower.config.max_acceleration_constraint = ${maxAccelerationMMps2}.0\n`;
+      code += `    follower.config.brake_aggression = ${brakeAggression}\n\n`;
+      code += `    print("[Auto] Robot calibrated to start position. Ready for start signal.")\n\n\n`;
+
+      // GO
+      code += `def go(robot):\n`;
+      code += `    """Autonomous period routine."""\n`;
+      code += `    print("[Auto] === AUTONOMOUS ROUTINE STARTED ===")\n\n`;
+
+      const hasIntermediateActions = waypoints.slice(1, -1).some(p => p.action && p.action.enabled);
+
+      if (hasIntermediateActions) {
+        let stageStartIdx = 0;
+        let stageNum = 1;
+
+        for (let i = 1; i < waypoints.length; i++) {
+          const isAction = (waypoints[i].action && waypoints[i].action.enabled) || (i === waypoints.length - 1);
+          if (isAction) {
+            const segPoints = waypoints.slice(stageStartIdx, i + 1);
+            const act = waypoints[i].action || {};
+            const segName = act.note ? act.note : `Stage ${stageNum}`;
+
+            code += `    # -----------------------------------------------------------------\n`;
+            code += `    # STAGE ${stageNum}: ${segName} (P${stageStartIdx} -> P${i})\n`;
+            code += `    # -----------------------------------------------------------------\n`;
+
+            if (segPoints.length === 2) {
+              code += `    path_${stageNum} = Paths.line(\n`;
+              code += `        Pose(${segPoints[0].x}.0, ${segPoints[0].y}.0, ${segPoints[0].heading}.0),\n`;
+              code += `        Pose(${segPoints[1].x}.0, ${segPoints[1].y}.0, ${segPoints[1].heading}.0)\n`;
+              code += `    )`;
+            } else {
+              code += `    path_${stageNum} = Paths.through(\n`;
+              segPoints.forEach((p, pIdx) => {
+                code += `        Pose(${p.x}.0, ${p.y}.0, ${p.heading}.0)${pIdx < segPoints.length - 1 ? ',' : ''}\n`;
+              });
+              code += `    )`;
+            }
+
+            if (headingInterp === 'waypoints') {
+              const hArgs = segPoints.map(p => `${p.heading}.0`).join(', ');
+              code += `.waypoint_headings_deg(${hArgs})\n\n`;
+            } else if (headingInterp === 'tangent') {
+              code += `.tangent()\n\n`;
+            } else if (headingInterp === 'reverse_tangent') {
+              code += `.reverse_tangent()\n\n`;
+            } else if (headingInterp === 'constant') {
+              code += `.constant_deg(${segPoints[0].heading}.0)\n\n`;
+            } else {
+              code += `.linear_deg(${segPoints[0].heading}.0, ${segPoints[segPoints.length - 1].heading}.0)\n\n`;
+            }
+
+            code += `    print("[Auto] [Stage ${stageNum}] Driving to P${i}...")\n`;
+            code += `    robot.follow(path_${stageNum}, timeout_sec=5.0)\n\n`;
+
+            if (act.enabled) {
+              code += `    # Actions at P${i}: ${act.note || 'Node action'}\n`;
+              if (act.servoPort !== undefined && act.servoAngle !== undefined) {
+                const sVal = ((act.servoAngle - 90.0) / 90.0).toFixed(2);
+                code += `    robot.servo(${act.servoPort}).set(${sVal})  # Position ${sVal} (${act.servoAngle}°)\n`;
+              }
+              if (act.motorPort !== undefined && act.motorPower !== undefined) {
+                code += `    robot.motor(${act.motorPort}).set(${act.motorPower})  # Motor ${act.motorPort} power ${act.motorPower}\n`;
+              }
+              if (act.stopSec && act.stopSec > 0) {
+                code += `    robot.sleep(${act.stopSec})  # Wait ${act.stopSec}s for mechanism\n`;
+              }
+              code += `\n`;
+            }
+
+            stageStartIdx = i;
+            stageNum++;
+          }
+        }
+      } else {
+        code += `    # Continuous path through all waypoints\n`;
+        if (waypoints.length === 2) {
+          code += `    path = Paths.line(\n`;
+          code += `        Pose(${waypoints[0].x}.0, ${waypoints[0].y}.0, ${waypoints[0].heading}.0),\n`;
+          code += `        Pose(${waypoints[1].x}.0, ${waypoints[1].y}.0, ${waypoints[1].heading}.0)\n`;
+          code += `    )`;
+        } else {
+          code += `    path = Paths.through(\n`;
+          waypoints.forEach((p, idx) => {
+            code += `        Pose(${p.x}.0, ${p.y}.0, ${p.heading}.0)${idx < waypoints.length - 1 ? ',' : ''}\n`;
+          });
+          code += `    )`;
+        }
+
+        if (headingInterp === 'waypoints') {
+          const hArgs = waypoints.map(p => `${p.heading}.0`).join(', ');
+          code += `.waypoint_headings_deg(${hArgs})\n\n`;
+        } else if (headingInterp === 'tangent') {
+          code += `.tangent()\n\n`;
+        } else if (headingInterp === 'reverse_tangent') {
+          code += `.reverse_tangent()\n\n`;
+        } else if (headingInterp === 'constant') {
+          code += `.constant_deg(${waypoints[0].heading}.0)\n\n`;
+        } else {
+          code += `.linear_deg(${waypoints[0].heading}.0, ${waypoints[waypoints.length - 1].heading}.0)\n\n`;
+        }
+
+        code += `    print("[Auto] Following PedroLib trajectory...")\n`;
+        code += `    robot.follow(path, timeout_sec=${Math.max(4.0, (computeTrajectoryLength() / 800.0).toFixed(1))})\n\n`;
+
+        const lastAct = waypoints[waypoints.length - 1].action;
+        if (lastAct && lastAct.enabled) {
+          code += `    # Final actions\n`;
+          if (lastAct.servoPort !== undefined && lastAct.servoAngle !== undefined) {
+            const sVal = ((lastAct.servoAngle - 90.0) / 90.0).toFixed(2);
+            code += `    robot.servo(${lastAct.servoPort}).set(${sVal})  # Position ${sVal} (${lastAct.servoAngle}°)\n`;
+          }
+          if (lastAct.motorPort !== undefined && lastAct.motorPower !== undefined) {
+            code += `    robot.motor(${lastAct.motorPort}).set(${lastAct.motorPower})\n`;
+          }
+          if (lastAct.stopSec && lastAct.stopSec > 0) {
+            code += `    robot.sleep(${lastAct.stopSec})\n`;
+          }
+          code += `\n`;
+        }
+      }
+
+      code += `    robot.stop_all()\n`;
+      code += `    print("[Auto] Autonomous routine completed successfully.")\n\n\n`;
+      code += `if __name__ == "__main__":\n`;
+      code += `    run_opmode(init, go)\n`;
+
+      document.getElementById('codeView').innerText = code;
+    }
+
+    // 7. WAYPOINT CARD ACTIONS & HANDLERS
+    window.toggleAction = function(idx) {
+      if (!waypoints[idx].action) {
+        waypoints[idx].action = { enabled: false, stopSec: 0.5, servoEnabled: false, servoPort: 0, servoAngle: 90, motorEnabled: false, motorPort: 0, motorPower: 1.0, note: "" };
+      }
+      waypoints[idx].action.enabled = !waypoints[idx].action.enabled;
+      updateUI();
+      render();
+    };
+
+    window.setActionVal = function(idx, key, val) {
+      if (!waypoints[idx].action) return;
+      if (key === 'mode') {
+        if (val === 'fly') {
+          waypoints[idx].action.stopSec = 0.0;
+        } else {
+          waypoints[idx].action.stopSec = (waypoints[idx].action.stopSec > 0 ? waypoints[idx].action.stopSec : 0.8);
+        }
+      } else if (key === 'note') {
+        waypoints[idx].action.note = val;
+      } else {
+        waypoints[idx].action[key] = parseFloat(val) || 0;
+      }
+      updateUI();
+      render();
+    };
+
+    window.deletePoint = function(idx) {
+      if (waypoints.length <= 2 || idx === 0) return;
+      waypoints.splice(idx, 1);
+      selectedIndex = Math.max(0, idx - 1);
+      updateUI();
+      render();
+    };
+
+    window.setPointVal = function(idx, key, val) {
+      let num = parseFloat(val) || 0;
+      if (key === 'x' || key === 'y') {
+        const clamped = clampPointToField(key === 'x' ? num : waypoints[idx].x, key === 'y' ? num : waypoints[idx].y);
+        waypoints[idx].x = clamped.x;
+        waypoints[idx].y = clamped.y;
+      } else {
+        waypoints[idx].heading = Math.round(num);
+      }
+      updateUI();
+      render();
+    };
+
+    // 8. MOUSE DRAG & DROP INTERACTION
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      // Check heading handle
+      for (let i = 0; i < waypoints.length; i++) {
+        const pt = waypoints[i];
+        const cp = mmToCanvas(pt.x, pt.y);
+        const rad = pt.heading * Math.PI / 180.0;
+        const hx = cp.x + Math.cos(rad) * 32;
+        const hy = cp.y - Math.sin(rad) * 32;
+
+        if (Math.hypot(mx - hx, my - hy) <= 10) {
+          draggingHeading = true;
+          selectedIndex = i;
+          updateUI();
+          render();
+          return;
+        }
+      }
+
+      // Check point circle
+      let clickedPoint = false;
+      for (let i = 0; i < waypoints.length; i++) {
+        const cp = mmToCanvas(waypoints[i].x, waypoints[i].y);
+        if (Math.hypot(mx - cp.x, my - cp.y) <= 12) {
+          draggingPoint = i;
+          selectedIndex = i;
+          clickedPoint = true;
+          break;
+        }
+      }
+
+      // Shift + click to append point
+      if (!clickedPoint && e.shiftKey) {
+        const mm = canvasToMm(mx, my);
+        const clamped = clampPointToField(mm.x, mm.y);
+        waypoints.push({
+          x: clamped.x, y: clamped.y, heading: 0,
+          action: { enabled: false, stopSec: 0.0, servoEnabled: false, servoPort: 0, servoAngle: 90, motorEnabled: false, motorPort: 0, motorPower: 0, note: "" }
+        });
+        selectedIndex = waypoints.length - 1;
+      }
+
+      updateUI();
+      render();
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      if (draggingHeading && selectedIndex >= 0) {
+        const pt = waypoints[selectedIndex];
+        const cp = mmToCanvas(pt.x, pt.y);
+        const ang = Math.atan2(cp.y - my, mx - cp.x) * 180.0 / Math.PI;
+        pt.heading = (Math.round(ang) + 360) % 360;
+        updateUI();
+        render();
+      } else if (draggingPoint >= 0) {
+        const mm = canvasToMm(mx, my);
+        const clamped = clampPointToField(mm.x, mm.y);
+        waypoints[draggingPoint].x = clamped.x;
+        waypoints[draggingPoint].y = clamped.y;
+        updateUI();
+        render();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      draggingPoint = -1;
+      draggingHeading = false;
+    });
+
+    // 9. ANIMATION & SIMULATION LOOP
+    const simActionBanner = document.getElementById('simActionBanner');
+    const simActionText = document.getElementById('simActionText');
+
+    function simLoop(ts) {
+      if (isPlaying) {
+        if (!lastTime) lastTime = ts;
+        const dt = (ts - lastTime) / 1000.0;
+        lastTime = ts;
+
+        if (actionWaitRemaining > 0) {
+          actionWaitRemaining -= dt;
+          if (actionWaitRemaining <= 0) {
+            actionWaitRemaining = 0;
+            simActionBanner.style.display = 'none';
+          }
+        } else {
+          const stepSpeed = (maxVelocityMMps / Math.max(1000, computeTrajectoryLength())) * 0.45;
+          const oldProgress = simProgress;
+          simProgress += dt * stepSpeed;
+
+          const nSegs = waypoints.length - 1;
+          for (let i = 1; i < waypoints.length; i++) {
+            const segT = i / nSegs;
+            if (oldProgress < segT && simProgress >= segT) {
+              const act = waypoints[i].action;
+              if (act && act.enabled && act.stopSec > 0) {
+                actionWaitRemaining = act.stopSec;
+                simActionText.innerText = `P${i}: ${act.note || 'Action'} (${act.stopSec}s)`;
+                simActionBanner.style.display = 'flex';
+                break;
+              }
+            }
+          }
+
+          if (simProgress >= 1.0) {
+            simProgress = 1.0;
+            isPlaying = false;
+            document.getElementById('btnPlay').innerText = 'Play';
+          }
+        }
+
+        document.getElementById('simSlider').value = Math.round(simProgress * 1000);
+        document.getElementById('simTimeLabel').innerText = simProgress.toFixed(2);
+        render();
+      } else {
+        lastTime = 0;
+      }
+      requestAnimationFrame(simLoop);
+    }
+    requestAnimationFrame(simLoop);
+
+    document.getElementById('btnPlay').onclick = () => {
+      if (simProgress >= 1.0) simProgress = 0.0;
+      isPlaying = !isPlaying;
+      document.getElementById('btnPlay').innerText = isPlaying ? 'Pause' : 'Play';
+      if (!isPlaying) simActionBanner.style.display = 'none';
+    };
+
+    document.getElementById('btnResetSim').onclick = () => {
+      simProgress = 0.0;
+      isPlaying = false;
+      actionWaitRemaining = 0;
+      simActionBanner.style.display = 'none';
+      document.getElementById('btnPlay').innerText = 'Play';
+      document.getElementById('simSlider').value = 0;
+      document.getElementById('simTimeLabel').innerText = '0.00';
+      render();
+    };
+
+    document.getElementById('simSlider').oninput = (e) => {
+      simProgress = parseFloat(e.target.value) / 1000.0;
+      document.getElementById('simTimeLabel').innerText = simProgress.toFixed(2);
+      render();
+    };
+
+    document.getElementById('btnAddPoint').onclick = () => {
+      const last = waypoints[waypoints.length - 1];
+      const clamped = clampPointToField(last.x + 300, last.y);
+      waypoints.push({
+        x: clamped.x, y: clamped.y, heading: last.heading,
+        action: { enabled: false, stopSec: 0.0, servoEnabled: false, servoPort: 0, servoAngle: 90, motorEnabled: false, motorPort: 0, motorPower: 0, note: "" }
+      });
+      selectedIndex = waypoints.length - 1;
+      updateUI();
+      render();
+    };
+
+    document.getElementById('btnReversePath').onclick = () => {
+      waypoints.reverse();
+      selectedIndex = 0;
+      updateUI();
+      render();
+    };
+
+    document.getElementById('btnClearPath').onclick = () => {
+      if (confirm('Reset path to initial starting point?')) {
+        waypoints = [
+          { x: 0, y: 0, heading: 0, action: { enabled: false, stopSec: 0, note: "Start (0, 0, 0°)" } },
+          { x: 500, y: 500, heading: 45, action: { enabled: false, stopSec: 0, note: "" } }
+        ];
+        selectedIndex = 0;
+        updateUI();
+        render();
+      }
+    };
+
+    // 10. TABS SWITCHING
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-tab');
+        const targetPane = document.getElementById(targetId);
+        if (targetPane) targetPane.classList.add('active');
+      };
+    });
+
+    // 11. ODOMETRY CALCULATOR
+    function updateOdomCalc() {
+      const dia = parseFloat(document.getElementById('calcWheelDia').value) || 48.0;
+      const ppr = parseFloat(document.getElementById('calcPpr').value) || 600.0;
+      const res = (ppr * 4.0) / (Math.PI * dia);
+      document.getElementById('calcResultLabel').innerText = `${res.toFixed(4)} ticks/mm`;
+      return res;
+    }
+
+    const calcWheelDiaEl = document.getElementById('calcWheelDia');
+    const calcPprEl = document.getElementById('calcPpr');
+    const odomPresetEl = document.getElementById('odomPresetSelect');
+    const btnApplyCalcEl = document.getElementById('btnApplyCalc');
+    const originModeEl = document.getElementById('originModeSelect');
+
+    if (calcWheelDiaEl) calcWheelDiaEl.oninput = () => { odomPresetEl.value = 'custom'; updateOdomCalc(); };
+    if (calcPprEl) calcPprEl.oninput = () => { odomPresetEl.value = 'custom'; updateOdomCalc(); };
+
+    if (btnApplyCalcEl) {
+      btnApplyCalcEl.onclick = () => {
+        const res = updateOdomCalc();
+        document.getElementById('ticksFwdInput').value = res.toFixed(4);
+        document.getElementById('ticksStrInput').value = res.toFixed(4);
+        generateFullAutonomousProgram();
+      };
+    }
+
+    if (odomPresetEl) {
+      odomPresetEl.onchange = (e) => {
+        const val = e.target.value;
+        if (val === 'gobilda') {
+          calcWheelDiaEl.value = 48.0;
+          calcPprEl.value = 500;
+          document.getElementById('ticksFwdInput').value = "13.2629";
+          document.getElementById('ticksStrInput').value = "13.2629";
+          document.getElementById('calcResultLabel').innerText = "13.2629 ticks/mm";
+        } else if (val === 'opt600') {
+          calcWheelDiaEl.value = 48.0;
+          calcPprEl.value = 600;
+          const res = (600 * 4) / (Math.PI * 48.0);
+          document.getElementById('ticksFwdInput').value = res.toFixed(4);
+          document.getElementById('ticksStrInput').value = res.toFixed(4);
+          document.getElementById('calcResultLabel').innerText = `${res.toFixed(4)} ticks/mm`;
+        } else if (val === 'rev_through') {
+          calcWheelDiaEl.value = 35.0;
+          calcPprEl.value = 2048;
+          const res = (2048 * 4) / (Math.PI * 35.0);
+          document.getElementById('ticksFwdInput').value = res.toFixed(4);
+          document.getElementById('ticksStrInput').value = res.toFixed(4);
+          document.getElementById('calcResultLabel').innerText = `${res.toFixed(4)} ticks/mm`;
+        }
+        generateFullAutonomousProgram();
+      };
+    }
+
+    const ticksFwdEl = document.getElementById('ticksFwdInput');
+    const ticksStrEl = document.getElementById('ticksStrInput');
+    if (ticksFwdEl) ticksFwdEl.onchange = () => generateFullAutonomousProgram();
+    if (ticksStrEl) ticksStrEl.onchange = () => generateFullAutonomousProgram();
+
+    if (originModeEl) {
+      originModeEl.onchange = (e) => {
+        originMode = e.target.value;
+        document.getElementById('navOriginLabel').innerText = originMode === 'robot_relative' ? 'Origin: (0, 0) mm · 0°' : 'Origin: Field Center';
+        render();
+        updateUI();
+      };
+    }
+
+    // 12. CONFIG & DYNAMICS INPUTS
+    document.getElementById('robotWidthInput').onchange = (e) => {
+      robotWidthMM = Math.max(200, Math.min(600, parseFloat(e.target.value) || 420));
+      waypoints.forEach(p => { const cl = clampPointToField(p.x, p.y); p.x = cl.x; p.y = cl.y; });
+      updateUI(); render();
+    };
+
+    document.getElementById('robotLengthInput').onchange = (e) => {
+      robotLengthMM = Math.max(200, Math.min(600, parseFloat(e.target.value) || 420));
+      waypoints.forEach(p => { const cl = clampPointToField(p.x, p.y); p.x = cl.x; p.y = cl.y; });
+      updateUI(); render();
+    };
+
+    document.getElementById('robotMassInput').onchange = (e) => {
+      robotMassKg = Math.max(5.0, Math.min(30.0, parseFloat(e.target.value) || 12.5));
+      updateUI();
+    };
+
+    document.getElementById('robotMaxVelInput').onchange = (e) => {
+      maxVelocityMMps = Math.max(300, Math.min(3000, parseFloat(e.target.value) || 1200));
+      updateUI(); render();
+    };
+
+    document.getElementById('robotMaxAccInput').onchange = (e) => {
+      maxAccelerationMMps2 = Math.max(500, Math.min(5000, parseFloat(e.target.value) || 2000));
+      updateUI();
+    };
+
+    document.getElementById('robotBrakeAggrInput').onchange = (e) => {
+      brakeAggression = Math.max(0.4, Math.min(2.0, parseFloat(e.target.value) || 1.0));
+      updateUI();
+    };
+
+    document.getElementById('splineMode').onchange = () => { updateUI(); render(); };
+    document.getElementById('headingInterpolation').onchange = () => { updateUI(); render(); };
+
+    // 13. FILE EXPORT & SERVER SAVE
+    document.getElementById('btnCopyCode').onclick = () => {
+      const code = document.getElementById('codeView').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        alert('Autonomous program code copied to clipboard!');
+      });
+    };
+
+    document.getElementById('btnDownloadPy').onclick = () => {
+      const filename = document.getElementById('progFilename').value || 'auto_pedro_generated.py';
+      const code = document.getElementById('codeView').innerText;
+      downloadFile(filename, code);
+    };
+
+    document.getElementById('btnSaveToPrograms').onclick = () => {
+      const filename = document.getElementById('progFilename').value || 'auto_pedro_generated.py';
+      const code = document.getElementById('codeView').innerText;
+
+      fetch('/api/save_program', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename, code })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'ok') {
+          alert(`Saved successfully: ${data.message}\nReady for Driver Station execution.`);
+        } else {
+          downloadFile(filename, code);
+        }
+      })
+      .catch(() => {
+        downloadFile(filename, code);
+      });
+    };
+
+    function downloadFile(filename, text) {
+      const blob = new Blob([text], { type: 'text/x-python;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    document.getElementById('btnExportJson').onclick = () => {
+      const data = JSON.stringify({ waypoints, robotWidthMM, robotLengthMM, robotMassKg, maxVelocityMMps, maxAccelerationMMps2, brakeAggression }, null, 2);
+      downloadFile('pedro_autonomous_mission.json', data);
+    };
+
+    document.getElementById('btnImportJson').onclick = () => {
+      document.getElementById('jsonFileInput').click();
+    };
+
+    document.getElementById('jsonFileInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (parsed.waypoints && Array.isArray(parsed.waypoints)) {
+            waypoints = parsed.waypoints;
+            if (parsed.robotWidthMM) robotWidthMM = parsed.robotWidthMM;
+            if (parsed.robotLengthMM) robotLengthMM = parsed.robotLengthMM;
+            if (parsed.robotMassKg) robotMassKg = parsed.robotMassKg;
+            if (parsed.maxVelocityMMps) maxVelocityMMps = parsed.maxVelocityMMps;
+            if (parsed.maxAccelerationMMps2) maxAccelerationMMps2 = parsed.maxAccelerationMMps2;
+            if (parsed.brakeAggression) brakeAggression = parsed.brakeAggression;
+
+            document.getElementById('robotWidthInput').value = robotWidthMM;
+            document.getElementById('robotLengthInput').value = robotLengthMM;
+            document.getElementById('robotMassInput').value = robotMassKg;
+            document.getElementById('robotMaxVelInput').value = maxVelocityMMps;
+            document.getElementById('robotMaxAccInput').value = maxAccelerationMMps2;
+            document.getElementById('robotBrakeAggrInput').value = brakeAggression;
+
+            selectedIndex = 0;
+            updateUI();
+            render();
+          }
+        } catch (err) {
+          alert('Error parsing mission JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // Initial render
+    updateUI();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+1. DC МОТОРЫ
+DC1 - D2
+DC2 - D3
+DC3 - D4
+DC4 - D5
+DC5 - D6
+DC6 - D7
+DC7 - D8
+DC8 - D9
+
+2. СЕРВОПРИВОДЫ
+SERVO 1  - D10 
+SERVO 2  - D11
+SERVO 3  - D12 
+SERVO 4  - D30 
+SERVO 5  - D22
+SERVO 6  - D23
+SERVO 7  - D24 
+SERVO 8  - D25
+SERVO 9  - D26 
+SERVO 10 - D27 
+SERVO 11 - D28 
+SERVO 12 - D29

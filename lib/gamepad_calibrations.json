@@ -1,0 +1,136 @@
+{
+  "03008fe54c050000cc09000000006800": {
+    "name": "PS4 Controller",
+    "axes": {
+      "0": {
+        "center": 0.0039,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "1": {
+        "center": 0.0039,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "2": {
+        "center": 0.0039,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "3": {
+        "center": 0.0039,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "4": {
+        "center": -1.0,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "5": {
+        "center": -1.0,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      }
+    },
+    "mapping": {
+      "left_x": {
+        "axis": 0,
+        "sign": 1
+      },
+      "left_y": {
+        "axis": 1,
+        "sign": -1
+      },
+      "right_x": {
+        "axis": 2,
+        "sign": 1
+      },
+      "right_y": {
+        "axis": 3,
+        "sign": -1
+      },
+      "lt": {
+        "axis": 4,
+        "sign": 1
+      },
+      "rt": {
+        "axis": 5,
+        "sign": 1
+      }
+    }
+  },
+  "PS4 Controller": {
+    "guid": "03008fe54c050000cc09000000006800",
+    "axes": {
+      "0": {
+        "center": 0.0039,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "1": {
+        "center": 0.0039,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "2": {
+        "center": 0.0039,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "3": {
+        "center": 0.0039,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "4": {
+        "center": -1.0,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      },
+      "5": {
+        "center": -1.0,
+        "min": -1.0,
+        "max": 1.0,
+        "deadzone": 0.08
+      }
+    },
+    "mapping": {
+      "left_x": {
+        "axis": 0,
+        "sign": 1
+      },
+      "left_y": {
+        "axis": 1,
+        "sign": -1
+      },
+      "right_x": {
+        "axis": 2,
+        "sign": 1
+      },
+      "right_y": {
+        "axis": 3,
+        "sign": -1
+      },
+      "lt": {
+        "axis": 4,
+        "sign": 1
+      },
+      "rt": {
+        "axis": 5,
+        "sign": 1
+      }
+    }
+  }
+}

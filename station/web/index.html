@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eternity Driver Station 2.0</title>
+  
+  <!-- Fonts: Orbitron for tactical headers + Inter for clean UI + JetBrains Mono for telemetry -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-minimal">
+
+  <!-- Main Shell -->
+  <div class="app-shell">
+    
+    <!-- Minimalist Header Bar -->
+    <header class="hud-header">
+      <div class="header-left">
+        <div class="brand-badge">
+          <div class="brand-hexagon">
+            <svg viewBox="0 0 24 24" class="svg-icon hex-svg">
+              <polygon points="12 2, 21 7, 21 17, 12 22, 3 17, 3 7" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">ETERNITY // DS</span>
+            <span class="brand-subtitle">DRIVER STATION 2.0</span>
+          </div>
+        </div>
+
+        <!-- Connection Status Pill -->
+        <div id="conn-pill" class="status-pill status-disconnected">
+          <span class="status-dot"></span>
+          <span id="conn-text" class="status-label">ПОДКЛЮЧЕНИЕ...</span>
+          <span id="conn-ping" class="status-ping">-- ms</span>
+        </div>
+
+        <!-- Standalone Mode Badge -->
+        <div id="mode-badge" class="mode-badge">
+          <span class="mode-tag">LIVE</span>
+        </div>
+      </div>
+
+      <!-- Match Phase Stepper -->
+      <div class="phase-stepper">
+        <div class="phase-step step-idle active" data-phase="0">
+          <span class="step-num">0</span>
+          <span class="step-label">ГОТОВНОСТЬ</span>
+        </div>
+        <div class="phase-connector"></div>
+        <div class="phase-step step-auto" data-phase="1">
+          <span class="step-num">1</span>
+          <span class="step-label">АВТОНОМ</span>
+        </div>
+        <div class="phase-connector"></div>
+        <div class="phase-step step-teleop" data-phase="3">
+          <span class="step-num">2</span>
+          <span class="step-label">TELEOP</span>
+        </div>
+      </div>
+
+      <!-- Top Right Circular Action Buttons -->
+      <div class="header-right">
+        <!-- Quick Camera Toggle -->
+        <button id="btn-camera-view-toggle" class="circle-btn" title="Переключить камеру робота (C)" aria-label="Камера">
+          <svg class="svg-icon" viewBox="0 0 24 24">
+            <path d="M23 7l-7 5 7 5V7z"/>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+          </svg>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" class="circle-btn" title="Звуковые сигналы вкл/выкл" aria-label="Звук">
+          <svg class="svg-icon" viewBox="0 0 24 24">
+            <path id="sound-icon-path" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
+
+        <!-- Refresh Programs -->
+        <button id="btn-refresh" class="circle-btn" title="Обновить список программ с робота" aria-label="Обновить">
+          <svg class="svg-icon spin-on-hover" viewBox="0 0 24 24">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
+          </svg>
+        </button>
+
+        <!-- Bluetooth Gamepads -->
+        <button id="btn-bluetooth-modal" class="circle-btn" title="Менеджер Bluetooth геймпадов" aria-label="Bluetooth">
+          <svg class="svg-icon" viewBox="0 0 24 24">
+            <path d="M6 9l12 6-6 4V5l6 4-12 6"/>
+          </svg>
+        </button>
+
+        <!-- Network Settings -->
+        <button id="btn-network-modal" class="circle-btn" title="Настройки IP, порта и камеры" aria-label="Сеть">
+          <svg class="svg-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+
+        <!-- Fullscreen -->
+        <button id="btn-fullscreen" class="circle-btn" title="Полноэкранный режим (F11)" aria-label="Экран">
+          <svg class="svg-icon" viewBox="0 0 24 24">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Workspace -->
+    <main class="hud-main">
+      
+      <!-- LEFT SECTION: Match Control & Flow -->
+      <section class="hud-col left-col">
+        
+        <!-- Gamepads Status Card -->
+        <div class="hud-card controllers-card">
+          <div class="card-header">
+            <span class="card-title">ГЕЙМПАДЫ УПРАВЛЕНИЯ</span>
+            <span id="controllers-count-badge" class="badge-mini">0 ПОДКЛЮЧЕНО</span>
+          </div>
+          <div class="controllers-grid">
+            
+            <!-- Driver 1 -->
+            <div id="driver1-card" class="controller-slot">
+              <div class="circle-indicator d1-indicator">
+                <svg class="svg-icon" viewBox="0 0 24 24">
+                  <rect x="2" y="6" width="20" height="12" rx="6"/>
+                  <circle cx="8" cy="12" r="2"/>
+                  <path d="M15 11h2m-1-1v2"/>
+                </svg>
+              </div>
+              <div class="controller-details">
+                <div class="slot-title">DRIVER 1</div>
+                <div id="d1-name" class="slot-name">Ожидание геймпада...</div>
+                <div class="slot-binding">Комбинация: <span class="key-pill">Start + A</span></div>
+              </div>
+              <div id="d1-status-badge" class="slot-status offline">НЕТ СВЯЗИ</div>
+            </div>
+
+            <!-- Driver 2 -->
+            <div id="driver2-card" class="controller-slot">
+              <div class="circle-indicator d2-indicator">
+                <svg class="svg-icon" viewBox="0 0 24 24">
+                  <rect x="2" y="6" width="20" height="12" rx="6"/>
+                  <circle cx="8" cy="12" r="2"/>
+                  <path d="M15 11h2m-1-1v2"/>
+                </svg>
+              </div>
+              <div class="controller-details">
+                <div class="slot-title">DRIVER 2</div>
+                <div id="d2-name" class="slot-name">Ожидание геймпада...</div>
+                <div class="slot-binding">Комбинация: <span class="key-pill">Start + B</span></div>
+              </div>
+              <div id="d2-status-badge" class="slot-status offline">НЕТ СВЯЗИ</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Program Selectors Card -->
+        <div class="hud-card programs-card">
+          <div class="card-header">
+            <span class="card-title">ПРОГРАММЫ РОБОТА</span>
+            <span id="prog-source-badge" class="badge-source">С РОБОТА</span>
+          </div>
+
+          <div class="program-selectors">
+            <!-- Autonomous -->
+            <div class="selector-group">
+              <label class="selector-label" for="select-auto">
+                <span class="selector-num">1</span>
+                <span>АВТОНОМНЫЙ ПЕРИОД (30 СЕК)</span>
+              </label>
+              <div class="custom-select-wrap">
+                <select id="select-auto" class="hud-select">
+                  <option value="auto_example.py">auto_example.py</option>
+                  <option value="[Нет]">[Нет]</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- TeleOp -->
+            <div class="selector-group">
+              <label class="selector-label" for="select-teleop">
+                <span class="selector-num">2</span>
+                <span>УПРАВЛЯЕМЫЙ ПЕРИОД / TELEOP (120 СЕК)</span>
+              </label>
+              <div class="custom-select-wrap">
+                <select id="select-teleop" class="hud-select">
+                  <option value="teleop_mecanum.py">teleop_mecanum.py</option>
+                  <option value="teleop_balanced.py">teleop_balanced.py</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Match Center (Big Circular Button & E-STOP) -->
+        <div class="hud-card action-center-card">
+          
+          <div class="card-header action-card-header">
+            <span class="card-title">УПРАВЛЕНИЕ РОБОТОМ</span>
+            <span id="match-status-badge" class="badge-mini">IDLE</span>
+          </div>
+
+          <!-- Giant Master Circular Button (Enlarged) -->
+          <div class="master-button-wrap">
+            <button id="master-action-btn" class="master-circular-btn phase-idle" aria-label="Основное действие">
+              <div class="btn-inner-content">
+                <div id="master-btn-icon" class="master-btn-icon">
+                  <svg class="svg-master-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </div>
+                <div id="master-btn-label" class="master-btn-label">ГОТОВ?</div>
+                <div id="master-btn-hint" class="master-btn-hint">ИНИЦИАЛИЗАЦИЯ</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Emergency E-STOP Button -->
+          <div class="estop-container">
+            <button id="btn-estop" class="hazard-estop-btn" title="Аварийная мгновенная остановка (Esc)">
+              <div class="estop-content">
+                <span class="estop-icon">🛑</span>
+                <span class="estop-text">АВАРИЙНЫЙ СТОП (E-STOP)</span>
+              </div>
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- RIGHT SECTION: Camera Feed & Telemetry (Tabs / Split View) -->
+      <section class="hud-col right-col">
+        <div class="hud-card viewer-card">
+          
+          <!-- View Navigation Tabs -->
+          <div class="viewer-tabs-header">
+            <div class="viewer-tabs">
+              <button id="tab-btn-camera" class="viewer-tab active" data-view="camera">
+                <svg class="svg-icon tab-icon" viewBox="0 0 24 24">
+                  <path d="M23 7l-7 5 7 5V7z"/>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                </svg>
+                <span>КАМЕРА РОБОТА</span>
+                <span id="cam-status-dot" class="tab-status-dot live"></span>
+              </button>
+
+              <button id="tab-btn-telemetry" class="viewer-tab" data-view="telemetry">
+                <svg class="svg-icon tab-icon" viewBox="0 0 24 24">
+                  <polyline points="4 17 10 11 4 5"/>
+                  <line x1="12" y1="19" x2="20" y2="19"/>
+                </svg>
+                <span>ТЕЛЕМЕТРИЯ // ЛОГИ</span>
+              </button>
+
+              <button id="tab-btn-split" class="viewer-tab" data-view="split" title="Разделить экран (Камера + Логи)">
+                <svg class="svg-icon tab-icon" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <line x1="3" y1="12" x2="21" y2="12"/>
+                </svg>
+                <span>РАЗДЕЛИТЬ</span>
+              </button>
+            </div>
+
+            <!-- View Action Buttons -->
+            <div class="viewer-actions">
+              <span id="log-count-badge" class="badge-count hidden">0 строк</span>
+            </div>
+          </div>
+
+          <!-- Content Panes Container -->
+          <div id="viewer-panes-wrap" class="viewer-panes-wrap mode-camera">
+            
+            <!-- PANE 1: Camera Viewport -->
+            <div id="pane-camera" class="viewer-pane pane-camera active">
+              
+              <div class="camera-stream-container">
+                <!-- Video Stream Image (hidden until valid stream is loaded, preventing broken icon) -->
+                <img id="camera-stream-img" class="camera-stream-img hidden" alt="" src="" />
+                
+                <!-- Clean Minimalist Offline / Standby State -->
+                <div id="camera-placeholder" class="camera-placeholder">
+                  <div class="placeholder-icon">
+                    <svg class="svg-icon-placeholder" viewBox="0 0 24 24">
+                      <path d="M23 7l-7 5 7 5V7z"/>
+                      <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  </div>
+                  <div class="placeholder-title">Камера робота не обнаружена</div>
+                  <div class="placeholder-subtitle">Ожидание запуска видеопотока (mjpg-streamer / web-сервер)</div>
+                  <div id="cam-current-url-display" class="placeholder-url font-mono">http://10.42.0.1:8080/?action=stream</div>
+                  <div class="placeholder-actions">
+                    <button id="btn-cam-retry-stream" class="pill-btn pill-btn-primary pill-btn-sm">
+                      <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
+                      </svg>
+                      Повторить попытку
+                    </button>
+                    <button id="btn-cam-open-settings" class="pill-btn pill-btn-secondary pill-btn-sm">
+                      <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                      </svg>
+                      Сменить URL
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Camera Tactical Crosshair Overlay -->
+                <div id="camera-crosshairs" class="camera-crosshairs hidden">
+                  <div class="crosshair-ch-h"></div>
+                  <div class="crosshair-ch-v"></div>
+                  <div class="crosshair-reticle"></div>
+                </div>
+
+                <!-- Top Camera Info Badges -->
+                <div class="camera-top-overlay">
+                  <div class="cam-badge-group">
+                    <span id="cam-live-indicator" class="cam-badge live">● LIVE</span>
+                    <span id="cam-stats-indicator" class="cam-badge-meta">30 FPS | 720p</span>
+                  </div>
+                  <div class="cam-badge-group">
+                    <button id="btn-toggle-crosshair" class="cam-overlay-btn active" title="Прицел (X)">
+                      <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="2" x2="12" y2="22"/>
+                        <line x1="2" y1="12" x2="22" y2="12"/>
+                      </svg>
+                    </button>
+                    <button id="btn-cam-fullscreen" class="cam-overlay-btn" title="Развернуть камеру">
+                      <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Bottom Floating Camera Toolbar -->
+                <div class="camera-bottom-toolbar">
+                  <button id="btn-cam-refresh" class="cam-tool-btn" title="Переподключить поток">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                      <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/>
+                    </svg>
+                    <span>Переподключить</span>
+                  </button>
+
+                  <button id="btn-cam-snapshot" class="cam-tool-btn" title="Сделать снимок кадра">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                      <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                    <span>Снимок</span>
+                  </button>
+
+                  <button id="btn-cam-url-toggle" class="cam-tool-btn" title="Настроить адрес потока">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="3"/>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>URL потока</span>
+                  </button>
+                </div>
+
+                <!-- URL Edit Popover -->
+                <div id="cam-url-popover" class="cam-url-popover hidden">
+                  <div class="popover-row">
+                    <input type="text" id="cam-url-input" class="hud-input font-mono input-sm" placeholder="http://10.42.0.1:8080/?action=stream" />
+                    <button id="btn-save-cam-url" class="pill-btn pill-btn-primary pill-btn-sm">Применить</button>
+                  </div>
+                  <div class="popover-presets">
+                    <span class="preset-label">Пресеты:</span>
+                    <button class="preset-pill" data-url="http://10.42.0.1:8080/?action=stream">Робот (:8080)</button>
+                    <button class="preset-pill" data-url="http://localhost:8080/?action=stream">Локальная веб-камера (localhost:8080)</button>
+                    <button class="preset-pill" data-url="http://10.42.0.1:5000/video_feed">Flask (:5000)</button>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- PANE 2: Telemetry Viewport -->
+            <div id="pane-telemetry" class="viewer-pane pane-telemetry">
+              
+              <!-- Terminal Tools Header -->
+              <div class="terminal-sub-header">
+                <div class="filter-group">
+                  <button class="filter-pill active" data-filter="all">ВСЁ</button>
+                  <button class="filter-pill" data-filter="robot">РОБОТ</button>
+                  <button class="filter-pill" data-filter="error">ОШИБКИ</button>
+                </div>
+
+                <div class="terminal-tool-btns">
+                  <button id="btn-autoscroll" class="circle-btn circle-btn-sm active" title="Автопрокрутка логов">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                      <path d="M12 5v14M19 12l-7 7-7-7"/>
+                    </svg>
+                  </button>
+
+                  <button id="btn-copy-logs" class="circle-btn circle-btn-sm" title="Скопировать логи">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                  </button>
+
+                  <button id="btn-clear-logs" class="circle-btn circle-btn-sm" title="Очистить логи">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Terminal Lines Viewport -->
+              <div id="terminal-viewport" class="terminal-viewport">
+                <pre id="terminal-content" class="terminal-content">
+<span class="log-line log-sys"><span class="log-time">[00:00:00]</span> Eternity Driver Station 2.0 запущена.</span>
+<span class="log-line log-info"><span class="log-time">[00:00:00]</span> Ожидание подключения геймпадов и связи с роботом...</span>
+                </pre>
+              </div>
+
+              <!-- Terminal Command Footer -->
+              <div class="terminal-footer">
+                <div class="quick-commands">
+                  <button class="cmd-pill" data-cmd="HEARTBEAT">PING</button>
+                  <button class="cmd-pill" data-cmd="STATUS">STATUS</button>
+                  <button class="cmd-pill" data-cmd="GET_LIST">GET_LIST</button>
+                  <button class="cmd-pill" data-cmd="STOP">STOP</button>
+                </div>
+
+                <form id="command-form" class="command-input-wrap">
+                  <span class="prompt-arrow">&gt;</span>
+                  <input type="text" id="command-input" class="command-input" placeholder="Команда роботу..." autocomplete="off" />
+                  <button type="submit" class="circle-btn circle-btn-primary circle-btn-sm" title="Отправить">
+                    <svg class="svg-icon-sm" viewBox="0 0 24 24">
+                      <line x1="22" y1="2" x2="11" y2="13"/>
+                      <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                  </button>
+                </form>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Minimalist Statusbar -->
+    <footer class="hud-statusbar">
+      <div class="status-left">
+        <span class="status-item">Робот: <strong id="bar-target-ip">10.42.0.1:65432</strong></span>
+        <span class="status-sep">|</span>
+        <span class="status-item">Режим: <strong id="bar-match-phase">IDLE (0)</strong></span>
+        <span class="status-sep">|</span>
+        <span class="status-item">Горячие клавиши: <kbd>Space</kbd> Действие, <kbd>Esc</kbd> Стоп, <kbd>C</kbd> Камера, <kbd>X</kbd> Прицел</span>
+      </div>
+      <div class="status-right">
+        <span class="status-item build-info">Eternity Control Hub &copy; 2026</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- MODAL: Network & Camera Settings -->
+  <div id="modal-network" class="modal-overlay hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="circle-indicator modal-icon">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </div>
+          <span class="modal-title">Параметры робота и камеры</span>
+        </div>
+        <button class="circle-btn circle-btn-sm modal-close-btn" data-close="modal-network">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="cfg-robot-ip">IP-адрес робота (Raspberry Pi):</label>
+          <input type="text" id="cfg-robot-ip" class="hud-input font-mono" placeholder="10.42.0.1" value="10.42.0.1">
+        </div>
+
+        <div class="form-group">
+          <label for="cfg-robot-port">TCP-порт Control Hub:</label>
+          <input type="number" id="cfg-robot-port" class="hud-input font-mono" placeholder="65432" value="65432">
+        </div>
+
+        <div class="form-group">
+          <label for="cfg-camera-url">URL видеопотока с камеры (MJPEG / HTTP):</label>
+          <input type="text" id="cfg-camera-url" class="hud-input font-mono" placeholder="http://10.42.0.1:8080/?action=stream" value="http://10.42.0.1:8080/?action=stream">
+        </div>
+
+        <div id="net-test-result" class="net-test-badge hidden">
+          <span class="net-test-icon">●</span>
+          <span class="net-test-text">Проверка...</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-test-connection" class="pill-btn pill-btn-ghost">Проверить связь</button>
+        <button id="btn-save-network" class="pill-btn pill-btn-primary">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Bluetooth Gamepad Manager -->
+  <div id="modal-bluetooth" class="modal-overlay hidden">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="circle-indicator modal-icon">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <path d="M6 9l12 6-6 4V5l6 4-12 6"/>
+            </svg>
+          </div>
+          <span class="modal-title">Bluetooth Менеджер геймпадов на роботе</span>
+        </div>
+        <button class="circle-btn circle-btn-sm modal-close-btn" data-close="modal-bluetooth">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="bt-manual-card">
+          <div class="bt-card-label">Быстрое подключение по MAC-адресу:</div>
+          <div class="bt-manual-row">
+            <input type="text" id="bt-mac-input" class="hud-input font-mono" placeholder="AA:BB:CC:DD:EE:FF" value="AA:BB:CC:DD:EE:FF">
+            <button id="btn-bt-pair-mac" class="pill-btn pill-btn-primary">Подключить</button>
+          </div>
+        </div>
+
+        <div class="bt-scan-header">
+          <span class="bt-scan-title">Обнаруженные Bluetooth устройства:</span>
+          <button id="btn-bt-scan" class="pill-btn pill-btn-secondary">
+            <svg class="svg-icon btn-icon" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Сканировать эфир
+          </button>
+        </div>
+
+        <div class="bt-table-container">
+          <table class="bt-table">
+            <thead>
+              <tr>
+                <th>MAC-АДРЕС</th>
+                <th>ИМЯ УСТРОЙСТВА</th>
+                <th>СТАТУС</th>
+                <th>ДЕЙСТВИЕ</th>
+              </tr>
+            </thead>
+            <tbody id="bt-devices-list">
+              <tr>
+                <td colspan="4" class="table-empty">Нажмите "Сканировать эфир" для поиска контроллеров...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="bt-status-bar" class="bt-status-message">Готов к работе.</div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-calibrate-helper" class="pill-btn pill-btn-warning">Калибровка джойстиков</button>
+        <button class="pill-btn pill-btn-ghost modal-close-btn" data-close="modal-bluetooth">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
