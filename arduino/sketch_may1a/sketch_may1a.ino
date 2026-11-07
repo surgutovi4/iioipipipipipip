@@ -23,10 +23,14 @@ bool servoAttached[NUM_SERVOS];
 // Непрерывное микросекундное сглаживание для устранения дрожания и дискретных ступенек
 int targetServoPulse[NUM_SERVOS];
 float currentServoPulse[NUM_SERVOS];
+int lastWrittenPulse[NUM_SERVOS];
 unsigned long lastServoSmoothUs = 0;
 
-volatile byte rxBuffer[PACKET_SIZE];
-volatile byte activeBuffer[PACKET_SIZE];
+// Двойная буферизация Zero-Copy: исключает задержки прерываний и дрожание сервоприводов
+volatile byte rxBufferA[PACKET_SIZE];
+volatile byte rxBufferB[PACKET_SIZE];
+volatile byte* volatile pRxBuf = rxBufferA;
+volatile byte* volatile pReadyBuf = NULL;
 volatile byte rxIndex = 0;
 volatile bool packetReady = false;
 
@@ -52,6 +56,7 @@ void setup() {
     lastRawServo[i] = 0;
     targetServoPulse[i] = 1500;
     currentServoPulse[i] = 1500.0f;
+    lastWrittenPulse[i] = 1500;
   }
 
   // Настройка SPI Slave
@@ -67,27 +72,30 @@ void setup() {
 ISR(SPI_STC_vect) {
   byte b = SPDR;
 
+  // Разрешаем вложенные прерывания таймеров сервоприводов, чтобы сервы не дрожали от SPI
+  sei();
+
   if (rxIndex == 0) {
     if (b == START_BYTE) {
-      rxBuffer[0] = b;
+      pRxBuf[0] = b;
       rxIndex = 1;
     }
   } else {
     // Автоматическая защита от рассинхронизации:
     // Если START_BYTE встретился внезапно в середине, мгновенно пересинхронизируемся
     if (b == START_BYTE) {
-      rxBuffer[0] = b;
+      pRxBuf[0] = b;
       rxIndex = 1;
       return;
     }
 
-    rxBuffer[rxIndex++] = b;
+    pRxBuf[rxIndex++] = b;
 
     if (rxIndex >= PACKET_SIZE) {
-      if (rxBuffer[PACKET_SIZE - 1] == STOP_BYTE) {
-        for (byte i = 0; i < PACKET_SIZE; i++) {
-          activeBuffer[i] = rxBuffer[i];
-        }
+      if (pRxBuf[PACKET_SIZE - 1] == STOP_BYTE) {
+        // Мгновенный обмен указателями Zero-Copy (1 такт вместо копирования 22 байт)
+        pReadyBuf = pRxBuf;
+        pRxBuf = (pRxBuf == rxBufferA) ? rxBufferB : rxBufferA;
         packetReady = true;
       }
       rxIndex = 0;
@@ -97,11 +105,10 @@ ISR(SPI_STC_vect) {
 
 void loop() {
   if (packetReady) {
+    // Безопасный захват указателя готового пакета без копирования буфера
+    byte* data;
     noInterrupts();
-    byte data[PACKET_SIZE];
-    for (byte i = 0; i < PACKET_SIZE; i++) {
-      data[i] = activeBuffer[i];
-    }
+    data = (byte*)pReadyBuf;
     packetReady = false;
     interrupts();
 
@@ -137,6 +144,7 @@ void loop() {
       // Если серва еще не подключена к пину: выполняем attach только для этого порта
       if (!servoAttached[i]) {
         currentServoPulse[i] = (float)pulse;
+        lastWrittenPulse[i] = pulse;
         servo[i].attach(SERVO_PINS[i], 544, 2400);
         servo[i].writeMicroseconds(pulse);
         servoAttached[i] = true;
@@ -146,7 +154,7 @@ void loop() {
   }
 
   // Непрерывное высокочастотное микросекундное сглаживание сервоприводов (~500 Гц)
-  // Превращает дискретные ступеньки байтов в абсолютно плавный аналоговый ход без дрожания
+  // В покое (когда цель достигнута) writeMicroseconds ВООБЩЕ НЕ ВЫЗЫВАЕТСЯ, устраняя дрожание в idle!
   unsigned long nowUs = micros();
   if ((unsigned long)(nowUs - lastServoSmoothUs) >= 2000) { // каждые 2000 мкс (2 мс)
     lastServoSmoothUs = nowUs;
@@ -157,7 +165,10 @@ void loop() {
           // Плавный экспоненциальный фильтр (подтягивание к цели за ~12-15 мс)
           currentServoPulse[i] += diff * 0.25f;
           int outPulse = constrain((int)round(currentServoPulse[i]), 544, 2400);
-          servo[i].writeMicroseconds(outPulse);
+          if (outPulse != lastWrittenPulse[i]) {
+            servo[i].writeMicroseconds(outPulse);
+            lastWrittenPulse[i] = outPulse;
+          }
         }
       }
     }
