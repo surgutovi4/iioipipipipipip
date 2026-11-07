@@ -7,6 +7,8 @@ class ServoDevice:
 
     def set(self, position: float) -> None:
         pos = max(-1.0, min(1.0, float(position)))
+        if self._robot._servos[self.index] == pos:
+            return
         self._last_target = pos
         self._robot._servos[self.index] = pos
         self._robot._send()
@@ -37,6 +39,8 @@ class MotorDevice:
 
     def set(self, power: float) -> None:
         pwr = max(-1.0, min(1.0, float(power)))
+        if self._robot._motors[self.index] == pwr:
+            return
         self._robot._motors[self.index] = pwr
         self._robot._send()
 

@@ -20,6 +20,11 @@ byte lastRawMotor[NUM_MOTORS];
 byte lastRawServo[NUM_SERVOS];
 bool servoAttached[NUM_SERVOS];
 
+// Непрерывное микросекундное сглаживание для устранения дрожания и дискретных ступенек
+int targetServoPulse[NUM_SERVOS];
+float currentServoPulse[NUM_SERVOS];
+unsigned long lastServoSmoothUs = 0;
+
 volatile byte rxBuffer[PACKET_SIZE];
 volatile byte activeBuffer[PACKET_SIZE];
 volatile byte rxIndex = 0;
@@ -45,11 +50,13 @@ void setup() {
   for (int i = 0; i < NUM_SERVOS; i++) {
     servoAttached[i] = false;
     lastRawServo[i] = 0;
+    targetServoPulse[i] = 1500;
+    currentServoPulse[i] = 1500.0f;
   }
 
   // Настройка SPI Slave
   pinMode(SS, INPUT_PULLUP); // Пин 53 подтягиваем, чтобы не ловил наводки
-  pinMode(MISO, OUTPUT);
+  //pinMode(MISO, OUTPUT);
   SPCR |= _BV(SPE);
   SPI.attachInterrupt();
 
@@ -122,21 +129,36 @@ void loop() {
         continue;
       }
 
+      // Переводим байт 1..253 напрямую в микросекунды (544..2400 мкс) вместо грубых целочисленных градусов 0..180
+      int pulse = map(rawVal, 1, 253, 544, 2400);
+      pulse = constrain(pulse, 544, 2400);
+      targetServoPulse[i] = pulse;
+
       // Если серва еще не подключена к пину: выполняем attach только для этого порта
       if (!servoAttached[i]) {
-        int angle = map(rawVal, 1, 253, 0, 180);
-        angle = constrain(angle, 0, 180);
-        servo[i].write(angle);
+        currentServoPulse[i] = (float)pulse;
         servo[i].attach(SERVO_PINS[i], 544, 2400);
-        servo[i].write(angle);
+        servo[i].writeMicroseconds(pulse);
         servoAttached[i] = true;
         lastRawServo[i] = rawVal;
-      } else if (rawVal != lastRawServo[i]) {
-        // Серва уже подключена: обновляем только если байт реально изменился
-        int angle = map(rawVal, 1, 253, 0, 180);
-        angle = constrain(angle, 0, 180);
-        servo[i].write(angle);
-        lastRawServo[i] = rawVal;
+      }
+    }
+  }
+
+  // Непрерывное высокочастотное микросекундное сглаживание сервоприводов (~500 Гц)
+  // Превращает дискретные ступеньки байтов в абсолютно плавный аналоговый ход без дрожания
+  unsigned long nowUs = micros();
+  if ((unsigned long)(nowUs - lastServoSmoothUs) >= 2000) { // каждые 2000 мкс (2 мс)
+    lastServoSmoothUs = nowUs;
+    for (int i = 0; i < NUM_SERVOS; i++) {
+      if (servoAttached[i]) {
+        float diff = (float)targetServoPulse[i] - currentServoPulse[i];
+        if (diff > 0.4f || diff < -0.4f) {
+          // Плавный экспоненциальный фильтр (подтягивание к цели за ~12-15 мс)
+          currentServoPulse[i] += diff * 0.25f;
+          int outPulse = constrain((int)round(currentServoPulse[i]), 544, 2400);
+          servo[i].writeMicroseconds(outPulse);
+        }
       }
     }
   }

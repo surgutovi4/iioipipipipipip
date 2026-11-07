@@ -38,12 +38,13 @@ EOF
 SSH_OPTS="-o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new"
 
 echo "[1/2] 🛑 Очистка процессов и подготовка структуры директорий..."
-ssh $SSH_OPTS "${ROBOT_USER}@${ROBOT_IP}" "pkill -9 -f 'python3' 2>/dev/null; pkill -9 -f 'python' 2>/dev/null; fuser -k -9 65432/tcp 2>/dev/null; fuser -k -9 /dev/ttyUSB* 2>/dev/null; fuser -k -9 /dev/ttyACM* 2>/dev/null; fuser -k -9 /dev/spidev* 2>/dev/null; rm -f /tmp/ftc_match_started; mkdir -p ${REMOTE_ROOT}/{hub,programs,lib}; exit 0"
+ssh $SSH_OPTS "${ROBOT_USER}@${ROBOT_IP}" "pkill -9 -f 'python3' 2>/dev/null; pkill -9 -f 'python' 2>/dev/null; fuser -k -9 65432/tcp 2>/dev/null; fuser -k -9 /dev/ttyUSB* 2>/dev/null; fuser -k -9 /dev/ttyACM* 2>/dev/null; fuser -k -9 /dev/spidev* 2>/dev/null; rm -f /tmp/ftc_match_started; mkdir -p ${REMOTE_ROOT}/{hub,programs,lib,pinpoint}; exit 0"
 
 echo "[2/2] 📤 Копирование файлов..."
 rsync -avz --progress "${SCRIPT_DIR}/hub/" "${ROBOT_USER}@${ROBOT_IP}:${REMOTE_ROOT}/hub/"
 rsync -avz --progress "${SCRIPT_DIR}/lib/" "${ROBOT_USER}@${ROBOT_IP}:${REMOTE_ROOT}/lib/"
 rsync -avz --progress "${SCRIPT_DIR}/programs/" "${ROBOT_USER}@${ROBOT_IP}:${REMOTE_ROOT}/programs/"
+rsync -avz --progress "${SCRIPT_DIR}/pinpoint/" "${ROBOT_USER}@${ROBOT_IP}:${REMOTE_ROOT}/pinpoint/"
 
 echo ""
 echo "======================================================================"

@@ -1,11 +1,12 @@
 from robot import Robot, run_opmode
 from mecanum_drive import MecanumDrive
-from field_centric import FieldCentricDrive
+from field_centric import FieldCentricDrive, OperatorDrive, calculate_operator_vector
 from tank_drive import TankDrive
 from navigator import Navigator
 from pinpoint import Pinpoint
 from gamepads import Gamepad, GamepadsManager
 from devices import ServoDevice, MotorDevice
+from camera import CameraServer, start_camera_server
 
 # Экспорт ключевых классов PedroLib
 from PedroLib import (
@@ -26,6 +27,8 @@ __all__ = [
     "run_opmode",
     "MecanumDrive",
     "FieldCentricDrive",
+    "OperatorDrive",
+    "calculate_operator_vector",
     "TankDrive",
     "Navigator",
     "Pinpoint",
@@ -33,6 +36,8 @@ __all__ = [
     "GamepadsManager",
     "ServoDevice",
     "MotorDevice",
+    "CameraServer",
+    "start_camera_server",
     "Pose",
     "Vector2D",
     "Velocity",

@@ -29,6 +29,7 @@ class Robot:
 
         self.pinpoint = Pinpoint() if init_pinpoint else None
         self.gamepads = GamepadsManager() if init_gamepads else None
+        self.camera = None
 
         self._chassis: Optional[Union[MecanumDrive, TankDrive]] = None
         self._field_drive: Optional[FieldCentricDrive] = None
@@ -80,6 +81,14 @@ class Robot:
         self._field_drive = FieldCentricDrive(mecanum=self._chassis, heading_source=heading_src, invert_gyro=invert_gyro)
         return self._field_drive
 
+    def operator_centric(self, invert_gyro: bool = False) -> FieldCentricDrive:
+        """Псевдоним field_centric(): движение относительно оператора."""
+        return self.field_centric(invert_gyro=invert_gyro)
+
+    def operator_drive(self, invert_gyro: bool = False) -> FieldCentricDrive:
+        """Псевдоним field_centric(): движение относительно оператора."""
+        return self.field_centric(invert_gyro=invert_gyro)
+
     def tank(
         self,
         left_motors: Union[int, List[int]],
@@ -106,10 +115,19 @@ class Robot:
         else:
             print("[Robot] [!] Шасси не настроено! Вызовите robot.mecanum() или robot.tank() в init().")
 
+    def get_heading(self) -> float:
+        """Текущий угол ориентации робота в градусах относительно нуля оператора."""
+        if self._field_drive is not None:
+            return self._field_drive.get_heading()
+        elif self.pinpoint is not None:
+            return self.pinpoint.get_heading()
+        return 0.0
+
     def reset_heading(self, new_angle_deg: float = 0.0) -> None:
+        """Сброс текущего угла ориентации относительно оператора (0.0° = вперед)."""
         if self._field_drive:
             self._field_drive.reset_heading(new_angle_deg)
-        elif self.pinpoint:
+        if self.pinpoint:
             self.pinpoint.reset_pose(heading=new_angle_deg)
 
     @property
@@ -201,14 +219,50 @@ class Robot:
     def sleep(self, seconds: float) -> None:
         end = time.time() + seconds
         while time.time() < end and self._is_active:
-            if self.gamepads:
-                self.gamepads.update()
-            time.sleep(0.01)
+            time.sleep(min(0.01, max(0.001, end - time.time())))
 
     def stop_all(self) -> None:
         for i in range(MOTOR_COUNT):
             self._motors[i] = 0.0
         self._send()
+
+    def start_camera(self, port: int = 8080, **kwargs):
+        """
+        Запускает фоновый сервер трансляции USB-камеры (автопоиск во всех портах).
+        Позволяет просматривать видео с любого устройства в сети: http://<IP>:port
+
+        Поддерживаемые параметры:
+          - flip_180 (bool): Переворот изображения на 180° (вверх ногами).
+          - crosshair_enabled (bool): Включение/выключение прицела.
+          - crosshair_scale (float): Масштаб прицела (1.0 = обычный, >1 больше, <1 меньше).
+          - crosshair_offset_x (int): Смещение прицела по X (+ вправо, - влево, 0 = центр).
+          - crosshair_offset_y (int): Смещение прицела по Y (+ вниз, - вверх, 0 = центр).
+        """
+        if self.camera is None:
+            from camera import CameraServer
+            self.camera = CameraServer(port=port, **kwargs)
+            self.camera.start()
+        else:
+            if 'flip_180' in kwargs:
+                self.camera.flip_180 = kwargs['flip_180']
+            if 'crosshair_enabled' in kwargs:
+                self.camera.crosshair_enabled = kwargs['crosshair_enabled']
+            if 'crosshair_scale' in kwargs:
+                self.camera.crosshair_scale = kwargs['crosshair_scale']
+            if 'crosshair_offset_x' in kwargs:
+                self.camera.crosshair_offset_x = kwargs['crosshair_offset_x']
+            if 'crosshair_offset_y' in kwargs:
+                self.camera.crosshair_offset_y = kwargs['crosshair_offset_y']
+        return self.camera
+
+    def stop_camera(self) -> None:
+        """Останавливает сервер трансляции камеры и освобождает USB-устройство."""
+        if self.camera is not None:
+            try:
+                self.camera.stop()
+            except Exception:
+                pass
+            self.camera = None
 
     def close(self) -> None:
         self._is_active = False
@@ -216,6 +270,8 @@ class Robot:
         self.driver.close()
         if self.pinpoint:
             self.pinpoint.close()
+        if self.camera is not None:
+            self.stop_camera()
         print("[Robot] Ресурсы освобождены.")
 
     def __enter__(self):

@@ -51,6 +51,9 @@ class Gamepad:
         self._prev_dpad = (0, 0)
         self._current_dpad = (0, 0)
 
+        self.btn_map: Dict[str, int] = self.BUTTON_MAP.copy()
+        self.is_xbox_bt: bool = False
+
         self.cal_axes: Dict[str, Any] = {}
         self.mapping: Dict[str, Any] = {}
 
@@ -67,6 +70,9 @@ class Gamepad:
         cal = all_cals.get(guid) or all_cals.get(name)
 
         num_axes = self.js.get_numaxes()
+        num_btns = self.js.get_numbuttons()
+        name_lower = name.lower()
+
         default_mapping = {
             "left_x": {"axis": 0, "sign": 1},
             "left_y": {"axis": 1, "sign": -1},
@@ -76,14 +82,45 @@ class Gamepad:
             "rt": {"axis": 5 if num_axes > 5 else 3, "sign": 1},
         }
 
-        # На Linux для Xbox / PS геймпадов часто: Axis 2 = LT, Axis 3 = Right X, Axis 4 = Right Y, Axis 5 = RT
-        if sys.platform.startswith('linux') and num_axes >= 6:
-            name_lower = name.lower()
-            if any(k in name_lower for k in ('xbox', 'x-box', 'microsoft', 'wireless controller')):
-                default_mapping["lt"] = {"axis": 2, "sign": 1}
-                default_mapping["right_x"] = {"axis": 3, "sign": 1}
-                default_mapping["right_y"] = {"axis": 4, "sign": -1}
-                default_mapping["rt"] = {"axis": 5, "sign": 1}
+        # Базовая раскладка кнопок
+        self.btn_map = self.BUTTON_MAP.copy()
+
+        # Детекция геймпадов: Sony PlayStation vs Microsoft Xbox
+        guid_lower = str(guid).lower()
+        is_sony = any(k in name_lower for k in ('sony', 'ps4', 'ps5', 'playstation', 'dualsense', 'dualshock')) or ('4c05' in guid_lower)
+        is_xbox = not is_sony and (any(k in name_lower for k in ('xbox', 'x-box', 'microsoft')) or ('5e04' in guid_lower))
+        # На Linux Bluetooth (драйверы hid-generic / hid-microsoft) у геймпада обычно >= 12 кнопок (15..17)
+        # и коды кнопок сдвинуты (BTN_C и BTN_Z): A=0, B=1, X=3, Y=4, LB=6, RB=7, Back=10, Start=11
+        self.is_xbox_bt = bool(sys.platform.startswith('linux') and is_xbox and num_btns >= 12)
+
+        if self.is_xbox_bt:
+            print(f"[Gamepads] [OK] Обнаружен Xbox контроллер по Bluetooth на Linux ({name}, {num_btns} кнопок, {num_axes} осей).")
+            # Для осей: RT=ось 4, LT=ось 5
+            default_mapping["right_x"] = {"axis": 2, "sign": 1}
+            default_mapping["right_y"] = {"axis": 3, "sign": -1}
+            default_mapping["rt"] = {"axis": 4, "sign": 1}
+            default_mapping["lt"] = {"axis": 5, "sign": 1}
+
+            # Скорректированная раскладка кнопок
+            self.btn_map.update({
+                "a": 0, "cross": 0,
+                "b": 1, "circle": 1,
+                "x": 3, "square": 3,
+                "y": 4, "triangle": 4,
+                "lb": 6, "l1": 6,
+                "rb": 7, "r1": 7,
+                "back": 10, "select": 10, "share": 10,
+                "start": 11, "options": 11,
+                "guide": 12, "ps": 12,
+                "left_stick_button": 13, "l3": 13,
+                "right_stick_button": 14, "r3": 14,
+            })
+        elif sys.platform.startswith('linux') and is_xbox and num_axes >= 6:
+            # Проводной режим (xpad): Axis 2 = LT, Axis 3 = Right X, Axis 4 = Right Y, Axis 5 = RT
+            default_mapping["lt"] = {"axis": 2, "sign": 1}
+            default_mapping["right_x"] = {"axis": 3, "sign": 1}
+            default_mapping["right_y"] = {"axis": 4, "sign": -1}
+            default_mapping["rt"] = {"axis": 5, "sign": 1}
 
         if cal:
             self.cal_axes = cal.get("axes", {})
@@ -171,7 +208,19 @@ class Gamepad:
             except Exception:
                 self._current_dpad = (0, 0)
         else:
-            self._current_dpad = (0, 0)
+            # Fallback для геймпадов, где D-pad маппится как кнопки (например, 11..14)
+            dx = 0
+            dy = 0
+            num_b = self.js.get_numbuttons()
+            try:
+                if num_b > 14:
+                    if self.js.get_button(13): dx -= 1
+                    if self.js.get_button(14): dx += 1
+                    if self.js.get_button(11): dy += 1
+                    if self.js.get_button(12): dy -= 1
+            except Exception:
+                pass
+            self._current_dpad = (dx, dy)
 
     @property
     def left_stick_x(self) -> float:
@@ -222,38 +271,78 @@ class Gamepad:
         return (btn_id in self._current_buttons) and (btn_id not in self._prev_buttons)
 
     @property
-    def a(self) -> bool: return self._is_down(0)
+    def a(self) -> bool: return self._is_down(self.btn_map.get("a", 0))
     @property
-    def b(self) -> bool: return self._is_down(1)
+    def b(self) -> bool: return self._is_down(self.btn_map.get("b", 1))
     @property
-    def x(self) -> bool: return self._is_down(2)
+    def x(self) -> bool:
+        # Кнопка X: на USB/Windows = 2, на Linux Bluetooth = 3
+        return self._is_down(self.btn_map.get("x", 2)) or self._is_down(2) or (self.is_xbox_bt and self._is_down(3))
     @property
-    def y(self) -> bool: return self._is_down(3)
+    def y(self) -> bool:
+        # Кнопка Y: на USB/Windows = 3, на Linux Bluetooth = 4
+        return self._is_down(self.btn_map.get("y", 3)) or (self.is_xbox_bt and self._is_down(4))
     @property
-    def lb(self) -> bool: return self._is_down(4)
+    def lb(self) -> bool:
+        # Кнопка LB: на USB/Windows = 4, на Linux Bluetooth = 6
+        return self._is_down(self.btn_map.get("lb", 4)) or (self.is_xbox_bt and self._is_down(6))
     @property
-    def rb(self) -> bool: return self._is_down(5)
+    def rb(self) -> bool:
+        # Кнопка RB: на USB/Windows = 5, на Linux Bluetooth = 7
+        return self._is_down(self.btn_map.get("rb", 5)) or (self.is_xbox_bt and self._is_down(7))
     @property
-    def back(self) -> bool: return self._is_down(6)
+    def back(self) -> bool: return self._is_down(self.btn_map.get("back", 6))
     @property
-    def start(self) -> bool: return self._is_down(7)
+    def start(self) -> bool: return self._is_down(self.btn_map.get("start", 7))
+
+    # Псевдонимы PlayStation для кнопок
+    @property
+    def cross(self) -> bool: return self.a
+    @property
+    def circle(self) -> bool: return self.b
+    @property
+    def square(self) -> bool: return self.x
+    @property
+    def triangle(self) -> bool: return self.y
+    @property
+    def l1(self) -> bool: return self.lb
+    @property
+    def r1(self) -> bool: return self.rb
 
     @property
-    def a_pressed(self) -> bool: return self._was_just_pressed(0)
+    def a_pressed(self) -> bool: return self._was_just_pressed(self.btn_map.get("a", 0))
     @property
-    def b_pressed(self) -> bool: return self._was_just_pressed(1)
+    def b_pressed(self) -> bool: return self._was_just_pressed(self.btn_map.get("b", 1))
     @property
-    def x_pressed(self) -> bool: return self._was_just_pressed(2)
+    def x_pressed(self) -> bool:
+        return self._was_just_pressed(self.btn_map.get("x", 2)) or (self.is_xbox_bt and self._was_just_pressed(3))
     @property
-    def y_pressed(self) -> bool: return self._was_just_pressed(3)
+    def y_pressed(self) -> bool:
+        return self._was_just_pressed(self.btn_map.get("y", 3)) or (self.is_xbox_bt and self._was_just_pressed(4))
     @property
-    def lb_pressed(self) -> bool: return self._was_just_pressed(4)
+    def lb_pressed(self) -> bool:
+        return self._was_just_pressed(self.btn_map.get("lb", 4)) or (self.is_xbox_bt and self._was_just_pressed(6))
     @property
-    def rb_pressed(self) -> bool: return self._was_just_pressed(5)
+    def rb_pressed(self) -> bool:
+        return self._was_just_pressed(self.btn_map.get("rb", 5)) or (self.is_xbox_bt and self._was_just_pressed(7))
     @property
-    def back_pressed(self) -> bool: return self._was_just_pressed(6)
+    def back_pressed(self) -> bool: return self._was_just_pressed(self.btn_map.get("back", 6))
     @property
-    def start_pressed(self) -> bool: return self._was_just_pressed(7)
+    def start_pressed(self) -> bool: return self._was_just_pressed(self.btn_map.get("start", 7))
+
+    # Псевдонимы PlayStation для нажатий (just pressed)
+    @property
+    def cross_pressed(self) -> bool: return self.a_pressed
+    @property
+    def circle_pressed(self) -> bool: return self.b_pressed
+    @property
+    def square_pressed(self) -> bool: return self.x_pressed
+    @property
+    def triangle_pressed(self) -> bool: return self.y_pressed
+    @property
+    def l1_pressed(self) -> bool: return self.lb_pressed
+    @property
+    def r1_pressed(self) -> bool: return self.rb_pressed
 
     @property
     def dpad_up(self) -> bool: return self._current_dpad[1] == 1
@@ -282,6 +371,16 @@ class Gamepad:
 
     def was_pressed(self, button_name: str) -> bool:
         b_lower = button_name.lower()
+        if b_lower in ("a", "cross"): return self.a_pressed
+        if b_lower in ("b", "circle"): return self.b_pressed
+        if b_lower in ("x", "square"): return self.x_pressed
+        if b_lower in ("y", "triangle"): return self.y_pressed
+        if b_lower in ("lb", "l1"): return self.lb_pressed
+        if b_lower in ("rb", "r1"): return self.rb_pressed
+        if b_lower in ("back", "select", "share"): return self.back_pressed
+        if b_lower in ("start", "options"): return self.start_pressed
+        if b_lower in self.btn_map:
+            return self._was_just_pressed(self.btn_map[b_lower])
         if b_lower in self.BUTTON_MAP:
             return self._was_just_pressed(self.BUTTON_MAP[b_lower])
         if b_lower == "dpad_up": return self.dpad_up_pressed

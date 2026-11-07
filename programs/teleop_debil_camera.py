@@ -8,6 +8,20 @@ if _LIB not in sys.path:
     sys.path.insert(0, _LIB)
 
 from eternity import run_opmode, Robot
+from camera import CameraServer, start_camera_server
+
+# ==============================================================================
+# 🎯 НАСТРОЙКИ КАМЕРЫ И ПРИЦЕЛА (ГЛАВНЫЕ ФЛАГИ)
+# ==============================================================================
+CAMERA_ENABLED = True          # Включить трансляцию камеры на роботе
+CAMERA_PORT = 8080             # Порт сервера (веб-страница: http://<IP_РОБОТА>:8080)
+CAMERA_FLIP_180 = True         # ПЕРЕВОРОТ НА 180°: True = камера перевернута физически
+
+CROSSHAIR_ENABLED = True       # Показывать прицел на экране камеры (True / False)
+CROSSHAIR_SCALE = 1.0          # Размер прицела (1.0 = норма, >1 крупнее, <1 меньше)
+CROSSHAIR_OFFSET_X = 0         # Смещение прицела по X (+ вправо, - влево, 0 = ровно середина)
+CROSSHAIR_OFFSET_Y = 0         # Смещение прицела по Y (+ вниз, - вверх, 0 = ровно середина)
+# ==============================================================================
 
 
 class SlewRateLimiter:
@@ -49,7 +63,7 @@ INVERT_MOTOR_3_BR = True   # Мотор 3: Правый зад   (обычно �
 SERVO_PORT = 0
 SERVO_DIRECTION = -1.0
 
-MOTOR_PORT = 4
+MOTOR_PORT = 7
 MOTOR_DIRECTION = -1.0
 
 INTAKE_PORT = 5
@@ -58,16 +72,42 @@ INTAKE_DIRECT = 1
 LEFTUP_PORT = 1
 RIGHTUP_PORT = 3
 
-LEFT_ANGLE = 0
-RIGHT_ANGLE = 0
+LEFT_ANGLE = -0.11
+RIGHT_ANGLE = 0.11
 
-LEFT_BEGIN = -0.9
-RIGHT_BEGIN = 0.9
+LEFT_BEGIN = 0.95
+RIGHT_BEGIN = -0.95
 
-TOWER_PORT = 5
+SWAP_TRIGGERS = False
+
+TOWERL_PORT = 9
+TOWERR_PORT = 10
+
+POSE1_LEFT_ANGLE = -0.97
+POSE1_RIGHT_ANGLE = 0.97
+
+POSE2_LEFT_ANGLE = -0.82
+POSE2_RIGHT_ANGLE = 0.82
+
+POSE3_LEFT_ANGLE = -0.7
+POSE3_RIGHT_ANGLE = 0.7
+
+CASCADES_PORT = 4
+CASCADES_DIRECTION = 1.0
 
 
 def init(robot: Robot):
+    # Запуск сервера трансляции камеры (автоматический поиск в любом USB-порту)
+    # С ноутбука можно зайти по адресу http://<IP_МАЛИНКИ>:8080 и видеть чистый вид с камеры
+    if CAMERA_ENABLED:
+        robot.start_camera(
+            port=CAMERA_PORT,
+            flip_180=CAMERA_FLIP_180,
+            crosshair_enabled=CROSSHAIR_ENABLED,
+            crosshair_scale=CROSSHAIR_SCALE,
+            crosshair_offset_x=CROSSHAIR_OFFSET_X,
+            crosshair_offset_y=CROSSHAIR_OFFSET_Y,
+        )
 
     robot.mecanum(
         fl=0, fr=2, bl=1, br=3,
@@ -77,12 +117,11 @@ def init(robot: Robot):
         invert_br=INVERT_MOTOR_3_BR
     )
 
-
     robot._servos[SERVO_PORT] = 0.0
-    robot._servos[LEFTUP_PORT] = LEFT_BEGIN    # -1 (0° - ВНИЗУ)
-    robot._servos[RIGHTUP_PORT] = RIGHT_BEGIN  #  1 (180° - ВНИЗУ)
-
-        # 2. Отправляем ОДИН готовый пакет, в котором сервы уже стоят СНИЗУ:
+    robot._servos[LEFTUP_PORT] = LEFT_BEGIN
+    robot._servos[RIGHTUP_PORT] = RIGHT_BEGIN
+    robot._servos[TOWERL_PORT] = POSE1_LEFT_ANGLE
+    robot._servos[TOWERR_PORT] = POSE1_RIGHT_ANGLE
     robot._send()
 
     robot.motor(MOTOR_PORT).stop()
@@ -101,6 +140,10 @@ def go(robot: Robot):
     ball_motor_active = False
     upper_active = False
 
+    # Неблокирующий таймер для сервопривода захвата (2.0 секунды)
+    servo_grab_active = False
+    servo_grab_stop_time = 0.0
+
     print("[TeleOp] Цикл управления запущен. Опрос геймпада...")
 
     while robot.is_running():
@@ -112,28 +155,21 @@ def go(robot: Robot):
                 configured = True
                 print(f"[TeleOp] [OK] Геймпад готов к работе: {d1.get_name()}")
 
-            if d1.b_pressed:
-                rate_limiter_y.reset(0.0)
-                rate_limiter_x.reset(0.0)
-                rate_limiter_turn.reset(0.0)
-                robot.drive(0.0, 0.0, 0.0)
-                print("[TeleOp] Быстрый стоп (кнопка B)!")
-                robot.sleep(0.05)
-                continue
-
             raw_y = d1.left_stick_y
-            raw_x = -(d1.left_stick_x)
+            raw_x = d1.left_stick_x
             raw_turn = d1.right_stick_x
 
-            # Пропуск через Slew Rate Limiter (устранение дерганий)
             smooth_y = rate_limiter_y.calculate(raw_y)
             smooth_x = rate_limiter_x.calculate(raw_x)
             smooth_turn = rate_limiter_turn.calculate(raw_turn)
 
-            if d1.lt > 0.05:
-                speed_scale = 0.80 - (0.25 * d1.lt)
-            elif d1.rt > 0.05:
-                speed_scale = 0.80 + (0.20 * d1.rt)
+            lt_val = d1.rt if SWAP_TRIGGERS else d1.lt
+            rt_val = d1.lt if SWAP_TRIGGERS else d1.rt
+
+            if lt_val > 0.05:
+                speed_scale = 0.80 - (0.25 * lt_val)
+            elif rt_val > 0.05:
+                speed_scale = 0.80 + (0.20 * rt_val)
             else:
                 speed_scale = 0.80
 
@@ -145,14 +181,31 @@ def go(robot: Robot):
                 speed_scale=speed_scale
             )
 
-            if d1.x_pressed: 
+            if d1.dpad_left_pressed:
+                robot.servo(TOWERL_PORT).set(POSE1_LEFT_ANGLE)
+                robot.servo(TOWERR_PORT).set(POSE1_RIGHT_ANGLE)
+            elif d1.dpad_down_pressed:
+                robot.servo(TOWERL_PORT).set(POSE2_LEFT_ANGLE)
+                robot.servo(TOWERR_PORT).set(POSE2_RIGHT_ANGLE)
+            elif d1.dpad_right_pressed:
+                robot.servo(TOWERL_PORT).set(POSE3_LEFT_ANGLE)
+                robot.servo(TOWERR_PORT).set(POSE3_RIGHT_ANGLE)
+
+            if d1.y_pressed:
                 intake_active = not intake_active
                 if intake_active:
-                    robot.servo(SERVO_PORT).set(SERVO_DIRECTION)
                     robot.motor(INTAKE_PORT).set(INTAKE_DIRECT)
                 else:
-                    robot.servo(SERVO_PORT).set(0.0)
                     robot.motor(INTAKE_PORT).stop()
+
+            if d1.a_pressed:
+                servo_grab_active = True
+                servo_grab_stop_time = time.time() + 1.0
+                robot.servo(SERVO_PORT).set(SERVO_DIRECTION)
+
+            if servo_grab_active and time.time() >= servo_grab_stop_time:
+                robot.servo(SERVO_PORT).set(0.0)
+                servo_grab_active = False
 
             if d1.dpad_up_pressed:
                 upper_active = not upper_active
@@ -163,19 +216,19 @@ def go(robot: Robot):
                     robot.servo(LEFTUP_PORT).set(LEFT_BEGIN)
                     robot.servo(RIGHTUP_PORT).set(RIGHT_BEGIN)
 
-            if d1.lb_pressed:
+            if d1.x_pressed:
                 ball_motor_active = not ball_motor_active
                 if ball_motor_active:
-                    robot.motor(MOTOR_PORT).set(0.65 * MOTOR_DIRECTION)
+                    robot.motor(MOTOR_PORT).set(0.27 * MOTOR_DIRECTION)
                 else:
                     robot.motor(MOTOR_PORT).stop()
 
-            # Вывод тяги в консоль (раз в секунду при активном стике)
-            now = time.time()
-            if abs(smooth_x) > 0.05 or abs(smooth_y) > 0.05 or abs(smooth_turn) > 0.05:
-                if now - last_debug_time > 1.0:
-                    print(f"[TeleOp] Движение: X={smooth_x:+.2f}, Y={smooth_y:+.2f}, Turn={smooth_turn:+.2f} | Скорость={speed_scale*100:.0f}%")
-                    last_debug_time = now
+            if d1.lb:
+                robot.motor(CASCADES_PORT).set(CASCADES_DIRECTION)
+            elif d1.rb:
+                robot.motor(CASCADES_PORT).set(-CASCADES_DIRECTION)
+            else:
+                robot.motor(CASCADES_PORT).stop()
 
         else:
             now = time.time()

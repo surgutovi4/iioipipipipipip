@@ -51,7 +51,7 @@ echo.
 
 REM 4. Очистка старых процессов и подготовка директорий (в один SSH вызов)
 echo [1/2] 🛑 Очистка процессов и подготовка папок на роботе...
-ssh %SSH_OPTS% %ROBOT_USER%@%ROBOT_IP% "pkill -9 -f 'python3' 2>/dev/null; pkill -9 -f 'python' 2>/dev/null; fuser -k -9 65432/tcp 2>/dev/null; fuser -k -9 /dev/ttyUSB* 2>/dev/null; fuser -k -9 /dev/ttyACM* 2>/dev/null; fuser -k -9 /dev/spidev* 2>/dev/null; rm -f /tmp/ftc_match_started; mkdir -p %REMOTE_ROOT%/hub %REMOTE_ROOT%/programs %REMOTE_ROOT%/lib; exit 0"
+ssh %SSH_OPTS% %ROBOT_USER%@%ROBOT_IP% "pkill -9 -f 'python3' 2>/dev/null; pkill -9 -f 'python' 2>/dev/null; fuser -k -9 65432/tcp 2>/dev/null; fuser -k -9 /dev/ttyUSB* 2>/dev/null; fuser -k -9 /dev/ttyACM* 2>/dev/null; fuser -k -9 /dev/spidev* 2>/dev/null; rm -f /tmp/ftc_match_started; mkdir -p %REMOTE_ROOT%/hub %REMOTE_ROOT%/programs %REMOTE_ROOT%/lib %REMOTE_ROOT%/pinpoint; exit 0"
 if errorlevel 1 goto :ssh_error
 
 REM 5. Копирование файлов (в один вызов)
@@ -61,8 +61,9 @@ if %errorlevel% equ 0 (
     rsync -avz "%SCRIPT_DIR%hub/" "%ROBOT_USER%@%ROBOT_IP%:%REMOTE_ROOT%/hub/"
     rsync -avz "%SCRIPT_DIR%lib/" "%ROBOT_USER%@%ROBOT_IP%:%REMOTE_ROOT%/lib/"
     rsync -avz "%SCRIPT_DIR%programs/" "%ROBOT_USER%@%ROBOT_IP%:%REMOTE_ROOT%/programs/"
+    rsync -avz "%SCRIPT_DIR%pinpoint/" "%ROBOT_USER%@%ROBOT_IP%:%REMOTE_ROOT%/pinpoint/"
 ) else (
-    scp -r %SSH_OPTS% "%SCRIPT_DIR%hub" "%SCRIPT_DIR%lib" "%SCRIPT_DIR%programs" "%ROBOT_USER%@%ROBOT_IP%:%REMOTE_ROOT%/"
+    scp -r %SSH_OPTS% "%SCRIPT_DIR%hub" "%SCRIPT_DIR%lib" "%SCRIPT_DIR%programs" "%SCRIPT_DIR%pinpoint" "%ROBOT_USER%@%ROBOT_IP%:%REMOTE_ROOT%/"
 )
 if errorlevel 1 goto :copy_error
 
