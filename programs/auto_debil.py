@@ -13,8 +13,6 @@ from PedroLib.controllers.pid import PIDController
 TICKS_PER_CM = 131.4
 TICKS_PER_MM = TICKS_PER_CM / 10.0
 
-# Коэффициенты смещения одометров от центра робота (из calibrate_pod_offsets.py):
-# 10 оборотов влево (3600°): Forward = +10498 тиков, Strafe = -111722 тиков
 OFFSET_STR_CM_PER_DEG = 21.26 / 90.0   # 0.2362 см на 1° поворота (21.26 см на 90°)
 OFFSET_FWD_CM_PER_DEG = 2.00 / 90.0    # 0.0222 см на 1° поворота (2.00 см на 90°)
 
@@ -57,7 +55,7 @@ def drive_cm(cm: float, speed: float = 0.65, timeout: float = 4.5, robot: Robot 
         effective_cm = cm
 
     # PID для движения по одометрии:
-    pid_drive = PIDController(kp=0.035, ki=0.001, kd=0.0035, max_integral=0.08)
+    pid_drive = PIDController(kp=0.029, ki=0.0005, kd=0.0065, max_integral=0.08)
 
     target_ticks = cm_to_ticks(effective_cm)
     start_ticks = r.pinpoint.get_forward_ticks()
@@ -223,6 +221,33 @@ def strafe_right_cm(cm: float, speed: float = 0.65, timeout: float = 4.5, robot:
     strafe_cm(abs(cm), speed=speed, timeout=timeout, robot=robot)
 
 
+# ===================== АСИНХРОННЫЕ ДЕЙСТВИЯ (ФОНОВЫЕ ПОТОКИ) =====================
+
+def async_motor(port: int, speed: float, duration: float = None, robot: Robot = None):
+    """
+    Асинхронный запуск мотора (не блокирует движение шасси):
+    :param port: номер порта мотора (0..7)
+    :param speed: мощность (-1.0 .. 1.0)
+    :param duration: время работы в секундах (если None — крутится бесконечно)
+    """
+    r = robot or _robot
+    if r:
+        r.motor(port).set(speed, duration=duration)
+
+
+def async_servo(port: int, position: float, duration: float = None, reset_to: float = None, robot: Robot = None):
+    """
+    Асинхронное управление сервоприводом:
+    :param port: номер порта серво (0..11)
+    :param position: позиция (-1.0 .. 1.0)
+    :param duration: время удержания в секундах (если None — остаётся навсегда)
+    :param reset_to: позиция для возврата (по умолчанию — в позицию до вызова)
+    """
+    r = robot or _robot
+    if r:
+        r.servo(port).set(position, duration=duration, reset_to=reset_to)
+
+
 # ===================== ИНИЦИАЛИЗАЦИЯ И СТАРТ =====================
 
 def init(robot: Robot):
@@ -244,31 +269,27 @@ def init(robot: Robot):
         robot.pinpoint.reset_pose(0.0, 0.0, 0.0)
         print(f"[AutoDebil] Одометрия настроена: {TICKS_PER_CM} тиков/см ({TICKS_PER_MM:.4f} тиков/мм)")
 
+    robot.servo(8).set(1.0)
+    robot.servo(7).set(-0.7)
+
 
 def go(robot: Robot):
-    print("\n" + "=" * 55)
-    print(" 🚀 СТАРТ АВТОНОМА: 1м вперед -> 90° налево -> 1м влево")
-    print("=" * 55)
+    async_motor(port=4, speed=1.0, duration=15.0)
 
-    # 1. Проехать ровно 1 метр (100 см) вперед
-    print("[1/3] Едем вперед на 100 см...")
-    drive_cm(100.0, speed=0.65, timeout=4.5, robot=robot)
+    robot.servo(8).set(-0.1)
+    turn_deg(-7.0, speed=1.0, timeout=0.5, robot=robot)
+    drive_cm(-76, speed=1.0, timeout=1, robot=robot)
+    robot.servo(7).set(0.35)
     time.sleep(0.2)
-
-    # 2. Повернуть налево на 90 градусов
-    print("[2/3] Поворачиваем налево на 90.0°...")
-    turn_deg(90.0, speed=0.55, timeout=3.5, robot=robot)
+    robot.servo(8).set(0.6)
     time.sleep(0.2)
-
-    # 3. Проехать ровно 1 метр (100 см) влево (боковой стрейф)
-    print("[3/3] Стрейфим влево на 100 см...")
-    strafe_left_cm(100.0, speed=0.65, timeout=4.5, robot=robot)
+    drive_cm(30.0, speed=1.0, timeout=1.2, robot=robot)
+    turn_deg(-135, speed=1.0, timeout=1.2, robot=robot)
     time.sleep(0.2)
-
-    robot.drive(0.0, 0.0, 0.0)
-    print("=" * 55)
-    print(" ✅ АВТОНОМ УСПЕШНО ВЫПОЛНЕН!")
-    print("=" * 55 + "\n")
+    robot.servo(8).set(0.1)
+    time.sleep(1.0)
+    robot.servo(7).set(-0.55)
+    robot.servo(8).set(0.72)
 
 
 if __name__ == "__main__":
