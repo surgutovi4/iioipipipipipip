@@ -1,0 +1,71 @@
+name: Build EternityDS iOS IPA (TrollStore)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'station-ios/**'
+      - '.github/workflows/build-ios-ipa.yml'
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install xcodegen and ldid
+        run: |
+          brew install xcodegen ldid
+
+      - name: Generate Xcode project
+        working-directory: station-ios
+        run: |
+          xcodegen generate
+
+      - name: Build Release (arm64 iphoneos, unsigned)
+        working-directory: station-ios
+        run: |
+          xcodebuild \
+            -project EternityDS.xcodeproj \
+            -scheme EternityDS \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO \
+            build
+
+      - name: Sign with ldid entitlements and package TrollStore IPA
+        working-directory: station-ios
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/EternityDS.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: EternityDS.app not found at $APP_PATH"
+            exit 1
+          fi
+
+          rm -rf "$APP_PATH/_CodeSignature"
+          ldid -SEternityDS/EternityDS.entitlements "$APP_PATH/EternityDS"
+
+          mkdir -p out/Payload
+          cp -R "$APP_PATH" out/Payload/
+          cd out
+          zip -qry "../EternityDS-iOS-TrollStore.ipa" Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EternityDS-iOS-TrollStore
+          path: station-ios/EternityDS-iOS-TrollStore.ipa
+          if-no-files-found: error
